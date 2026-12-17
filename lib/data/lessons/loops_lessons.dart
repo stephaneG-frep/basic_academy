@@ -295,9 +295,9 @@ List<Lesson> getLoopsLessons() {
               '    PRINT "3. Quitter"\n'
               '    INPUT "Choix : "; choix\n\n'
               "    IF choix = 1 THEN\n"
-              '        INPUT "Longueur : "; l\n'
-              '        INPUT "Largeur : "; L\n'
-              '        PRINT "Aire : "; l * L\n'
+              '        INPUT "Longueur : "; longueur\n'
+              '        INPUT "Largeur : "; largeur\n'
+              '        PRINT "Aire : "; longueur * largeur\n'
               "    ELSEIF choix = 2 THEN\n"
               '        INPUT "Celsius : "; c\n'
               '        PRINT c; "°C = "; c * 9 / 5 + 32; "°F"\n'

@@ -65,7 +65,8 @@ List<Lesson> getAdvancedLessons() {
               "    CASE ELSE\n"
               '        PRINT "Jour de travail"\n'
               "END SELECT\n\n"
-              "Les ENUM rendent le code plus lisible : Mercredi est plus clair que 3.",
+              "Les ENUM rendent le code plus lisible : Mercredi est plus clair que 3.\n\n"
+              "Attention : ENUM est propre à FreeBASIC. Compilez cet exemple sans l'option -lang qb.",
         ),
         LessonSection(
           title: "Structures (TYPE) avancées",
@@ -428,6 +429,7 @@ List<Lesson> getAdvancedLessons() {
               "DIM ptr_x AS INTEGER PTR\n"
               "ptr_x = @x  ' adresse de x\n"
               "*ptr_x = 42 ' modifie x via le pointeur\n\n"
+              "Compilez cet exemple sans l'option -lang qb. "
               "Les pointeurs sont avancés et dangereux. Utilisez-les avec précaution.",
         ),
         LessonSection(
@@ -439,10 +441,6 @@ List<Lesson> getAdvancedLessons() {
               "    SYSTEM\n"
               "END IF\n\n"
               "fichier\$ = COMMAND\$\n\n"
-              "IF DIR\$(fichier\$) = \"\" THEN\n"
-              '    PRINT "Fichier non trouvé : "; fichier\$\n'
-              "    SYSTEM\n"
-              "END IF\n\n"
               "OPEN fichier\$ FOR INPUT AS #1\n"
               "nb_lignes = 0\n"
               "WHILE NOT EOF(1)\n"
@@ -451,6 +449,7 @@ List<Lesson> getAdvancedLessons() {
               "WEND\n"
               "CLOSE #1\n\n"
               'PRINT "Nombre de lignes : "; nb_lignes\n\n'
+              "Si le fichier n'existe pas, OPEN échoue : vérifiez son nom.\n\n"
               "Ce petit outil montre comment créer des programmes pratiques "
               "qui s'intègrent dans un environnement système.",
         ),

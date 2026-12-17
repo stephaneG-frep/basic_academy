@@ -587,7 +587,7 @@ List<Project> getAllProjects() {
         'Afficher le résultat',
       ],
       hint: 'Créez des sous-programmes (GOSUB) pour chaque catégorie.',
-      solution: '''10 PRINT "=== CONVERTEUR D'UNITÉS ==="
+      solution: '''10 PRINT "=== CONVERTISSEUR D'UNITÉS ==="
 20 PRINT "1 - Longueur"
 30 PRINT "2 - Poids"
 40 PRINT "3 - Volume"
@@ -1353,7 +1353,7 @@ DIM SHARED nb, fichier\$
 
 fichier\$ = "contacts.txt"
 CALL Charger
-PRINT nb; "contact(s) chargé(s)"
+PRINT nb; " contact(s) chargé(s)"
 
 DO
     PRINT
@@ -1411,15 +1411,18 @@ SUB Ajouter
         PRINT "Carnet plein !"
         EXIT SUB
     END IF
-    LINE INPUT "Nom : "; n\$
+    PRINT "Nom : ";
+    LINE INPUT n\$
     IF n\$ = "" THEN
         PRINT "Le nom est obligatoire."
         EXIT SUB
     END IF
     nb = nb + 1
     noms\$(nb) = n\$
-    LINE INPUT "Téléphone : "; tels\$(nb)
-    LINE INPUT "Email : "; emails\$(nb)
+    PRINT "Téléphone : ";
+    LINE INPUT tels\$(nb)
+    PRINT "Email : ";
+    LINE INPUT emails\$(nb)
     CALL Sauver
     PRINT "Contact enregistré !"
 END SUB
@@ -1432,7 +1435,8 @@ SUB Afficher
 END SUB
 
 SUB Rechercher
-    LINE INPUT "Nom (ou début du nom) : "; r\$
+    PRINT "Nom (ou début du nom) : ";
+    LINE INPUT r\$
     trouves = 0
     FOR i = 1 TO nb
         IF UCASE\$(LEFT\$(noms\$(i), LEN(r\$))) = UCASE\$(r\$) THEN
@@ -1440,7 +1444,7 @@ SUB Rechercher
             trouves = trouves + 1
         END IF
     NEXT i
-    PRINT trouves; "résultat(s)"
+    PRINT trouves; " résultat(s)"
 END SUB
 
 SUB Supprimer
@@ -1561,7 +1565,7 @@ FUNCTION Ppcm (a, b)
     IF a = 0 OR b = 0 THEN
         Ppcm = 0
     ELSE
-        Ppcm = ABS(a) \\ Pgcd(a, b) * ABS(b)
+        Ppcm = (ABS(a) \\ Pgcd(a, b)) * ABS(b)
     END IF
 END FUNCTION
 
@@ -1593,7 +1597,7 @@ FUNCTION SommeChiffres (n)
     LOOP
     SommeChiffres = total
 END FUNCTION''',
-      explanation: 'Une fonction renvoie sa valeur en l\'affectant à son propre nom : Pgcd = u. Les paramètres sont passés par référence : Pgcd travaille donc sur des copies (u et v), sinon elle modifierait les nombres saisis. EstPremier s\'arrête quand d dépasse la racine de n, car un diviseur plus grand aurait forcément un partenaire plus petit, déjà testé. Un entier long ne dépasse pas 2 147 483 647 : la factorielle de 13 n\'y tient plus.',
+      explanation: 'Une fonction renvoie sa valeur en l\'affectant à son propre nom : Pgcd = u. Les paramètres sont passés par référence : Pgcd travaille donc sur des copies (u et v), sinon elle modifierait les nombres saisis. EstPremier s\'arrête quand d dépasse la racine de n, car un diviseur plus grand aurait forcément un partenaire plus petit, déjà testé. Dans Ppcm, les parenthèses sont indispensables : sans elles, BASIC calculerait * avant \\. Un entier long ne dépasse pas 2 147 483 647 : la factorielle de 13 n\'y tient plus.',
       improvements: [
         'Ajouter une fonction Puissance',
         'Afficher tous les nombres premiers jusqu\'à N',
@@ -1774,8 +1778,9 @@ SUB Jouer
         END IF
     NEXT q
     PRINT
-    PRINT "Score :"; points; "sur"; total
-    LINE INPUT "Votre nom : "; joueur\$
+    PRINT "Score :"; points; " sur"; total
+    PRINT "Votre nom : ";
+    LINE INPUT joueur\$
     IF joueur\$ = "" THEN joueur\$ = "Anonyme"
     CALL ClasserScore(joueur\$, points)
     CALL SauverScores
@@ -1971,9 +1976,9 @@ END SUB''',
       objective: 'Créer un système de gestion complet avec opérations CRUD, recherche et statistiques.',
       specifications: [
         'Stockage de livres : titre, auteur, ISBN, disponible/emprunté',
-        'Stockage des emprunts : nom de l\'emprunteur, date, livre',
+        'Stockage des emprunts : nom de l\'emprunteur de chaque livre',
         'Menu principal complet (6+ options)',
-        'Recherche par titre, auteur ou ISBN',
+        'Recherche par titre',
         'Gestion des emprunts et retours',
         'Statistiques de la bibliothèque',
       ],
@@ -1992,11 +1997,8 @@ END SUB''',
 30 DIM AUTEURS\$(50)
 40 DIM ISBNS\$(50)
 50 DIM DISP(50)
-60 DIM EMPRUNTS\$(50)
-70 DIM NOMSE\$(50)
-80 DIM LIVRE_E(50)
+60 DIM NOMSE\$(50)
 90 NBL = 0
-100 NBE = 0
 110 PRINT ""
 120 PRINT "1 - Ajouter un livre"
 130 PRINT "2 - Supprimer un livre"
@@ -2025,6 +2027,7 @@ END SUB''',
 2040 AUTEURS\$(I) = AUTEURS\$(I+1)
 2050 ISBNS\$(I) = ISBNS\$(I+1)
 2060 DISP(I) = DISP(I+1)
+2065 NOMSE\$(I) = NOMSE\$(I+1)
 2070 NEXT I
 2080 NBL = NBL - 1
 2090 PRINT "Livre supprimé !"
@@ -2044,22 +2047,21 @@ END SUB''',
 4000 INPUT "Numéro du livre à emprunter : ", N
 4010 IF N < 1 OR N > NBL THEN PRINT "Invalide !" : RETURN
 4020 IF DISP(N) = 0 THEN PRINT "Déjà emprunté !" : RETURN
-4030 INPUT "Votre nom : ", NOMSE\$(NBE+1)
+4030 INPUT "Votre nom : ", NOMSE\$(N)
 4040 DISP(N) = 0
-4050 NBE = NBE + 1
-4060 LIVRE_E(NBE) = N
 4070 PRINT "Emprunt enregistré !"
 4080 RETURN
 5000 INPUT "Numéro du livre à retourner : ", N
 5010 IF N < 1 OR N > NBL THEN PRINT "Invalide !" : RETURN
 5020 IF DISP(N) = 1 THEN PRINT "Pas emprunté !" : RETURN
 5030 DISP(N) = 1
+5035 NOMSE\$(N) = ""
 5040 PRINT "Retour effectué !"
 5050 RETURN
 6000 IF NBL = 0 THEN PRINT "Aucun livre." : RETURN
 6010 FOR I = 1 TO NBL
 6020 PRINT I; ". "; TITRES\$(I); " - "; AUTEURS\$(I);
-6030 IF DISP(I) = 1 THEN PRINT " [Disponible]" ELSE PRINT " [Emprunté]"
+6030 IF DISP(I) = 1 THEN PRINT " [Disponible]" ELSE PRINT " [Emprunté par "; NOMSE\$(I); "]"
 6040 NEXT I
 6050 RETURN
 7000 DISPONIBLES = 0
@@ -2070,7 +2072,7 @@ END SUB''',
 7050 PRINT "Disponibles : "; DISPONIBLES
 7060 PRINT "Empruntés : "; NBL - DISPONIBLES
 7070 RETURN''',
-      explanation: 'Ce projet utilise des tableaux parallèles pour stocker les données des livres et emprunts. Les opérations CRUD sont implémentées avec des sous-programmes. La gestion des emprunts utilise un tableau de numéros de livres.',
+      explanation: 'Ce projet utilise des tableaux parallèles pour stocker les données des livres et emprunts. Les opérations CRUD sont implémentées avec des sous-programmes. Le nom de l\'emprunteur est rangé au même indice que le livre : il suit donc le livre quand on en supprime un autre.',
       improvements: [
         'Système de dates d\'emprunt',
         'Pénalités de retard',
@@ -2110,6 +2112,7 @@ END SUB''',
 20 DIM TYPES(50)
 30 DIM MONTANTS(50)
 40 DIM CATS(50)
+45 DIM CATS\$(7)
 50 DIM DESCS\$(50)
 60 NB = 7
 70 CATS\$(1) = "Alimentation"
@@ -2536,7 +2539,7 @@ DECLARE SUB Attendre (duree)
 
 ' Position de chaque anneau du serpent, la tête en premier
 DIM SHARED px(200), py(200)
-DIM SHARED longueur, dx, dy, pommex, pommey
+DIM SHARED longueur, dirx, diry, pommex, pommey
 DIM SHARED largeur, hauteur, score, fini
 
 largeur = 40
@@ -2571,8 +2574,8 @@ SUB NouvellePartie
         px(i) = 13 - i
         py(i) = 9
     NEXT i
-    dx = 1
-    dy = 0
+    dirx = 1
+    diry = 0
     score = 0
     fini = 0
     CALL DessinerCadre
@@ -2618,8 +2621,8 @@ SUB PlacerPomme
 END SUB
 
 SUB LireClavier
-    nx = dx
-    ny = dy
+    nx = dirx
+    ny = diry
     DO
         t\$ = INKEY\$
         IF t\$ = "" THEN EXIT DO
@@ -2654,15 +2657,15 @@ SUB LireClavier
         END SELECT
     LOOP
     ' Le demi-tour est interdit
-    IF nx <> -dx OR ny <> -dy THEN
-        dx = nx
-        dy = ny
+    IF nx <> -dirx OR ny <> -diry THEN
+        dirx = nx
+        diry = ny
     END IF
 END SUB
 
 SUB Avancer
-    x = px(1) + dx
-    y = py(1) + dy
+    x = px(1) + dirx
+    y = py(1) + diry
     ' Collision avec un mur
     IF x < 1 OR x > largeur OR y < 1 OR y > hauteur THEN
         fini = 1

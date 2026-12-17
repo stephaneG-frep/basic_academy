@@ -184,6 +184,14 @@ List<Lesson> getFunctionsLessons() {
         LessonSection(
           title: "Programme utilisant des fonctions",
           content:
+              "Les lignes DECLARE annoncent les fonctions avant leur utilisation. Avec FreeBASIC, "
+              "c'est obligatoire si elles sont écrites après le programme principal.\n\n"
+              "DECLARE FUNCTION Addition(a, b)\n"
+              "DECLARE FUNCTION Soustraction(a, b)\n"
+              "DECLARE FUNCTION Multiplication(a, b)\n"
+              "DECLARE FUNCTION Division(a, b)\n"
+              "DECLARE FUNCTION Maximum(a, b)\n"
+              "DECLARE FUNCTION Minimum(a, b)\n\n"
               "' Programme principal\n"
               "PRINT \"=== CALCULATRICE AVANCÉE ===\"\n"
               'INPUT "Nombre 1 : "; a\n'

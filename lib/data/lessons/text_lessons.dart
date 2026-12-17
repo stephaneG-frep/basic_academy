@@ -316,6 +316,7 @@ List<Lesson> getTextLessons() {
               'PRINT ""\n'
               'PRINT TAB(1); "Matière"; TAB(20); "Note"; TAB(30); "Moyenne"\n'
               'PRINT STRING\$(38, "-")\n\n'
+              "DIM notes(5), noms\$(5)\n"
               "notes(1) = 15 : noms\$(1) = \"Maths\"\n"
               "notes(2) = 12 : noms\$(2) = \"Français\"\n"
               "notes(3) = 18 : noms\$(3) = \"Histoire\"\n"

@@ -72,7 +72,7 @@ class InstallationData {
       InstallStep(
         title: 'Installer les dépendances',
         description: 'Sur Debian ou Ubuntu (les noms varient selon les distributions) :',
-        code: 'sudo apt install gcc libncurses-dev libffi-dev libgl1-mesa-dev',
+        code: 'sudo apt install gcc libncurses-dev libffi-dev libgl1-mesa-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev libxpm-dev',
       ),
       InstallStep(
         title: 'Télécharger FreeBASIC',

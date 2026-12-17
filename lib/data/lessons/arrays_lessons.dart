@@ -50,7 +50,8 @@ List<Lesson> getArraysLessons() {
               "La vraie puissance des tableaux apparaît avec les boucles :\n\n"
               "DIM notes(5)\n\n"
               "FOR i = 0 TO 4\n"
-              '    INPUT "Note "; i + 1; " : "; notes(i)\n'
+              '    PRINT "Note"; i + 1;\n'
+              '    INPUT " : ", notes(i)\n'
               "NEXT i\n\n"
               "moyenne = 0\n"
               "FOR i = 0 TO 4\n"
@@ -69,7 +70,8 @@ List<Lesson> getArraysLessons() {
               'INPUT "Nombre d\'élèves : "; n\n'
               'DIM notes(n)\n\n'
               "FOR i = 1 TO n\n"
-              '    INPUT "Note élève "; i; " : "; notes(i)\n'
+              '    PRINT "Note élève"; i;\n'
+              '    INPUT " : ", notes(i)\n'
               "NEXT i\n\n"
               "' Calcul de la moyenne\n"
               "somme = 0\n"
@@ -98,7 +100,7 @@ List<Lesson> getArraysLessons() {
               "   Certaines versions de BASIC créent le tableau automatiquement, "
               "mais c'est une mauvaise pratique. Utilisez toujours DIM.\n\n"
               "3. Confondre la taille et le dernier indice :\n"
-              "   DIM tab(10) crée un tableau avec 11 éléments (0 à 10), pas 10.\n\n"
+              "   DIM t(10) crée un tableau avec 11 éléments (0 à 10), pas 10.\n\n"
               "4. Mélanger types dans un tableau :\n"
               "   Un tableau numérique ne peut pas contenir de chaînes.\n"
               "   DIM noms\$(10) pour un tableau de chaînes.",
@@ -166,25 +168,25 @@ List<Lesson> getArraysLessons() {
           content:
               "Trier un tableau est un classique. Le tri à bulles compare chaque paire "
               "d'éléments adjacents et les échange si nécessaire :\n\n"
-              "DIM tab(4)\n"
-              "tab(0) = 34\n"
-              "tab(1) = 12\n"
-              "tab(2) = 56\n"
-              "tab(3) = 8\n"
-              "tab(4) = 45\n\n"
+              "DIM t(4)\n"
+              "t(0) = 34\n"
+              "t(1) = 12\n"
+              "t(2) = 56\n"
+              "t(3) = 8\n"
+              "t(4) = 45\n\n"
               "' Tri à bulles\n"
               "FOR i = 0 TO 3\n"
               "    FOR j = 0 TO 3 - i\n"
-              "        IF tab(j) > tab(j + 1) THEN\n"
-              "            temp = tab(j)\n"
-              "            tab(j) = tab(j + 1)\n"
-              "            tab(j + 1) = temp\n"
+              "        IF t(j) > t(j + 1) THEN\n"
+              "            temp = t(j)\n"
+              "            t(j) = t(j + 1)\n"
+              "            t(j + 1) = temp\n"
               "        END IF\n"
               "    NEXT j\n"
               "NEXT i\n\n"
               "' Affichage trié\n"
               "FOR i = 0 TO 4\n"
-              "    PRINT tab(i);\n"
+              "    PRINT t(i);\n"
               "NEXT i\n\n"
               "Résultat : 8 12 34 45 56",
         ),
@@ -193,32 +195,32 @@ List<Lesson> getArraysLessons() {
           content:
               "Deux opérations courantes sur les tableaux :\n\n"
               "' Compter les occurrences d'une valeur\n"
-              "DIM tab(9)\n"
+              "DIM t(9)\n"
               "FOR i = 0 TO 9\n"
-              "    tab(i) = INT(RND * 5)\n"
+              "    t(i) = INT(RND * 5)\n"
               "NEXT i\n\n"
               "compteur = 0\n"
               "FOR i = 0 TO 9\n"
-              "    IF tab(i) = 3 THEN compteur = compteur + 1\n"
+              "    IF t(i) = 3 THEN compteur = compteur + 1\n"
               "NEXT i\n"
               'PRINT "La valeur 3 apparaît "; compteur; " fois"\n\n'
               "' Compter les valeurs supérieures à une limite\n"
-              "au-dessus = 0\n"
+              "superieures = 0\n"
               "FOR i = 0 TO 9\n"
-              "    IF tab(i) > 3 THEN au-dessus = au-dessus + 1\n"
+              "    IF t(i) > 3 THEN superieures = superieures + 1\n"
               "NEXT i\n"
-              'PRINT au-dessus; " valeurs supérieures à 3"\n',
+              'PRINT superieures; " valeurs supérieures à 3"\n',
         ),
         LessonSection(
           title: "Erreurs courantes",
           content:
               "1. Parcourir au-delà des limites :\n"
-              "   FOR i = 0 TO 10 sur un tableau DIM tab(9) → erreur.\n\n"
+              "   FOR i = 0 TO 10 sur un tableau DIM t(9) → erreur.\n\n"
               "2. Oublier que les indices commencent à 0 :\n"
-              "   DIM tab(5) a les indices 0, 1, 2, 3, 4, 5 → 6 éléments, pas 5.\n\n"
+              "   DIM t(5) a les indices 0, 1, 2, 3, 4, 5 → 6 éléments, pas 5.\n\n"
               "3. Ne pas initialiser le tableau avant de le lire.\n\n"
               "4. Confondre l'indice et la valeur :\n"
-              "   tab(i) = i est différent de tab(i) = tab(i) + 1.",
+              "   t(i) = i est différent de t(i) = t(i) + 1.",
           exercise:
               "Créez un programme qui :\n"
               "1. Remplit un tableau de 20 nombres aléatoires et affiche les doublons.\n"
@@ -330,13 +332,13 @@ List<Lesson> getArraysLessons() {
           title: "Erreurs courantes avec les tableaux 2D",
           content:
               "1. Confondre lignes et colonnes :\n"
-              "   DIM tab(3, 5) → 4 lignes (0-3), 6 colonnes (0-5).\n"
+              "   DIM t(3, 5) → 4 lignes (0-3), 6 colonnes (0-5).\n"
               "   L'indice de ligne est le premier, colonne le second.\n\n"
               "2. Boucle inversée :\n"
               "   FOR i = 0 TO colonnes → erreur, i doit parcourir les lignes.\n\n"
               "3. Oublier une dimension dans DIM :\n"
-              "   DIM tab(3) crée un tableau 1D, pas 2D.\n"
-              "   DIM tab(3, 3) crée un tableau 2D.\n\n"
+              "   DIM t(3) crée un tableau 1D, pas 2D.\n"
+              "   DIM t(3, 3) crée un tableau 2D.\n\n"
               "4. Trop de dimensions :\n"
               "   BASIC supporte généralement jusqu'à 8 dimensions. "
               "Au-delà de 3, c'est très difficile à visualiser.",
@@ -410,7 +412,7 @@ List<Lesson> getArraysLessons() {
               '20 FOR I = 1 TO NB\n'
               '30 READ P\$\n'
               '40 READ H\n'
-              '50 PRINT P\$; " :"; H; "habitants"\n'
+              '50 PRINT P\$; " :"; H; " habitants"\n'
               '60 NEXT I\n'
               '70 END\n'
               '100 DATA 3\n'
