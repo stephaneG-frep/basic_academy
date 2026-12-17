@@ -5,7 +5,7 @@ import '../../models/bug_hunter_level.dart';
 List<Project> getAllProjects() {
   return [
     // ============================
-    // MINI-PROJECTS (26)
+    // MINI-PROJECTS (27)
     // ============================
 
     Project(
@@ -1838,8 +1838,127 @@ END SUB''',
       order: 26,
     ),
 
+    Project(
+      id: 'mp_27',
+      title: 'Dessin géométrique',
+      description: 'Quatre figures dessinées avec des boucles : cercles, damier, éventail et rosace.',
+      difficulty: 'difficile',
+      difficultyLevel: 7,
+      requiredSkills: ['SCREEN', 'LINE', 'CIRCLE', 'SUB', 'Boucles'],
+      objective: 'Produire des figures régulières en calculant les coordonnées dans des boucles.',
+      specifications: [
+        'Un menu pour choisir la figure',
+        '10 cercles de même centre',
+        'Un damier de 8 x 8 cases',
+        'Un éventail de lignes droites',
+        'Une rosace de 12 cercles',
+        'Retour au menu en appuyant sur une touche',
+      ],
+      steps: [
+        'Passer en mode graphique avec SCREEN 12 (640 x 480 pixels, 16 couleurs)',
+        'Dessiner les cercles avec une boucle sur le rayon',
+        'Dessiner le damier avec deux boucles imbriquées et LINE ... BF',
+        'Dessiner l\'éventail en déplaçant les deux extrémités d\'une ligne',
+        'Calculer les centres de la rosace avec COS et SIN',
+        'Ajouter le menu et l\'attente d\'une touche',
+      ],
+      hint: 'Dans le damier, une case est blanche quand la somme de sa ligne et de sa colonne est paire.',
+      solution: '''
+' DESSIN GÉOMÉTRIQUE
+DECLARE SUB Cercles ()
+DECLARE SUB Damier ()
+DECLARE SUB Eventail ()
+DECLARE SUB Rosace ()
+DECLARE SUB AttendreTouche ()
+
+SCREEN 12
+DO
+    CLS
+    PRINT "=== DESSIN GÉOMÉTRIQUE ==="
+    PRINT "1 - Cercles"
+    PRINT "2 - Damier"
+    PRINT "3 - Éventail de lignes"
+    PRINT "4 - Rosace"
+    PRINT "5 - Quitter"
+    INPUT "Choix : ", choix
+    IF choix >= 1 AND choix <= 4 THEN
+        CLS
+        SELECT CASE choix
+            CASE 1
+                CALL Cercles
+            CASE 2
+                CALL Damier
+            CASE 3
+                CALL Eventail
+            CASE 4
+                CALL Rosace
+        END SELECT
+        CALL AttendreTouche
+    END IF
+LOOP UNTIL choix = 5
+END
+
+SUB Cercles
+    ' Même centre, rayon de plus en plus grand
+    couleur = 1
+    FOR rayon = 20 TO 200 STEP 20
+        CIRCLE (320, 230), rayon, couleur
+        couleur = couleur + 1
+    NEXT rayon
+END SUB
+
+SUB Damier
+    ' 8 x 8 cases de 50 pixels
+    FOR ligne = 0 TO 7
+        FOR colonne = 0 TO 7
+            x = 120 + colonne * 50
+            y = 30 + ligne * 50
+            IF (ligne + colonne) MOD 2 = 0 THEN
+                couleur = 15
+            ELSE
+                couleur = 4
+            END IF
+            LINE (x, y)-(x + 49, y + 49), couleur, BF
+        NEXT colonne
+    NEXT ligne
+END SUB
+
+SUB Eventail
+    ' Des lignes droites qui dessinent une courbe
+    FOR i = 0 TO 400 STEP 20
+        LINE (120, 30 + i)-(120 + i, 430), 11
+        LINE (520, 430 - i)-(520 - i, 30), 14
+    NEXT i
+END SUB
+
+SUB Rosace
+    ' 12 cercles dont les centres tournent autour du milieu
+    FOR angle = 0 TO 330 STEP 30
+        radians = angle * 3.14159 / 180
+        x = 320 + 100 * COS(radians)
+        y = 230 + 100 * SIN(radians)
+        CIRCLE (x, y), 100, 1 + angle / 30
+    NEXT angle
+END SUB
+
+SUB AttendreTouche
+    LOCATE 30, 1
+    PRINT "Appuyez sur une touche";
+    DO
+    LOOP WHILE INKEY\$ = ""
+END SUB''',
+      explanation: 'L\'origine (0, 0) est en haut à gauche et y augmente vers le bas. Chaque figure est un SUB qui calcule ses coordonnées à partir du compteur de boucle. Pour la rosace, COS et SIN donnent un point sur un cercle ; ils attendent un angle en radians, d\'où la conversion angle * 3.14159 / 180.',
+      improvements: [
+        'Demander la couleur à l\'utilisateur',
+        'Dessiner un drapeau ou une maison',
+        'Faire apparaître les figures petit à petit avec TIMER',
+        'Ajouter une spirale avec PSET',
+      ],
+      order: 27,
+    ),
+
     // ============================
-    // GRAND PROJECTS (4)
+    // GRAND PROJECTS (5)
     // ============================
 
     Project(
@@ -1960,7 +2079,7 @@ END SUB''',
         'Interface graphique',
       ],
       isGrandProject: true,
-      order: 27,
+      order: 28,
     ),
 
     Project(
@@ -2059,7 +2178,7 @@ END SUB''',
         'Comparaison mois par mois',
       ],
       isGrandProject: true,
-      order: 28,
+      order: 29,
     ),
 
     Project(
@@ -2200,7 +2319,7 @@ END SUB''',
         'Musiques et sons',
       ],
       isGrandProject: true,
-      order: 29,
+      order: 30,
     ),
 
     Project(
@@ -2377,7 +2496,236 @@ END SUB''',
         'Marché entre joueurs',
       ],
       isGrandProject: true,
-      order: 30,
+      order: 31,
+    ),
+
+    Project(
+      id: 'gp_05',
+      title: 'Snake',
+      description: 'Le célèbre jeu du serpent en mode texte : mangez les pommes sans toucher les murs ni votre corps.',
+      difficulty: 'difficile',
+      difficultyLevel: 9,
+      requiredSkills: ['SUB', 'DIM SHARED', 'INKEY\$', 'LOCATE', 'TIMER', 'Tableaux'],
+      objective: 'Réaliser un jeu en temps réel avec une boucle de jeu, le clavier et des tableaux.',
+      specifications: [
+        'Déplacement avec les flèches ou ZQSD',
+        'Le serpent grandit à chaque pomme',
+        'Fin de partie contre un mur ou contre son corps',
+        'Score et vitesse qui augmentent',
+        'Demi-tour interdit',
+        'Possibilité de rejouer',
+      ],
+      steps: [
+        'Stocker la position des anneaux dans deux tableaux, la tête en premier',
+        'Dessiner le cadre avec LOCATE',
+        'Placer une pomme sur une case libre',
+        'Lire le clavier sans bloquer avec INKEY\$',
+        'Déplacer le serpent en décalant les tableaux',
+        'Détecter les collisions',
+        'Régler la vitesse avec TIMER',
+      ],
+      hint: 'Pour déplacer le serpent, parcourez les tableaux de la queue vers la tête : chaque anneau prend la place de celui qui le précède.',
+      solution: '''
+' SNAKE
+DECLARE SUB NouvellePartie ()
+DECLARE SUB DessinerCadre ()
+DECLARE SUB PlacerPomme ()
+DECLARE SUB LireClavier ()
+DECLARE SUB Avancer ()
+DECLARE SUB Attendre (duree)
+
+' Position de chaque anneau du serpent, la tête en premier
+DIM SHARED px(200), py(200)
+DIM SHARED longueur, dx, dy, pommex, pommey
+DIM SHARED largeur, hauteur, score, fini
+
+largeur = 40
+hauteur = 18
+RANDOMIZE TIMER
+
+DO
+    CALL NouvellePartie
+    DO
+        CALL LireClavier
+        IF fini = 0 THEN CALL Avancer
+        ' Le jeu accélère avec le score
+        duree = .2 - score / 2000
+        IF duree < .07 THEN duree = .07
+        CALL Attendre(duree)
+    LOOP UNTIL fini = 1
+    ' On vide les touches restées en attente
+    DO
+    LOOP UNTIL INKEY\$ = ""
+    COLOR 15
+    LOCATE 22, 1
+    IF longueur = 200 THEN PRINT "Serpent géant, vous avez gagné !"
+    PRINT "Partie terminée. Score :"; score
+    INPUT "Rejouer (O/N) ? ", rep\$
+LOOP WHILE UCASE\$(LEFT\$(rep\$, 1)) = "O"
+COLOR 7
+END
+
+SUB NouvellePartie
+    longueur = 3
+    FOR i = 1 TO 3
+        px(i) = 13 - i
+        py(i) = 9
+    NEXT i
+    dx = 1
+    dy = 0
+    score = 0
+    fini = 0
+    CALL DessinerCadre
+    COLOR 10
+    LOCATE 11, 11
+    PRINT "ooO";
+    CALL PlacerPomme
+END SUB
+
+SUB DessinerCadre
+    COLOR 15
+    CLS
+    LOCATE 1, 1
+    PRINT "Score : 0       Flèches ou ZQSD, Échap pour arrêter";
+    COLOR 9
+    FOR x = 1 TO largeur + 2
+        LOCATE 2, x
+        PRINT "#";
+        LOCATE hauteur + 3, x
+        PRINT "#";
+    NEXT x
+    FOR y = 1 TO hauteur
+        LOCATE y + 2, 1
+        PRINT "#";
+        LOCATE y + 2, largeur + 2
+        PRINT "#";
+    NEXT y
+END SUB
+
+SUB PlacerPomme
+    ' On recommence tant que la case tirée est occupée
+    DO
+        pommex = INT(RND * largeur) + 1
+        pommey = INT(RND * hauteur) + 1
+        libre = 1
+        FOR i = 1 TO longueur
+            IF px(i) = pommex AND py(i) = pommey THEN libre = 0
+        NEXT i
+    LOOP UNTIL libre = 1
+    COLOR 12
+    LOCATE pommey + 2, pommex + 1
+    PRINT "*";
+END SUB
+
+SUB LireClavier
+    nx = dx
+    ny = dy
+    DO
+        t\$ = INKEY\$
+        IF t\$ = "" THEN EXIT DO
+        ' Les flèches donnent deux caractères : on les convertit en ZQSD
+        IF LEN(t\$) = 2 THEN
+            SELECT CASE RIGHT\$(t\$, 1)
+                CASE "H"
+                    t\$ = "Z"
+                CASE "P"
+                    t\$ = "S"
+                CASE "K"
+                    t\$ = "Q"
+                CASE "M"
+                    t\$ = "D"
+            END SELECT
+        END IF
+        SELECT CASE UCASE\$(t\$)
+            CASE "Z"
+                nx = 0
+                ny = -1
+            CASE "S"
+                nx = 0
+                ny = 1
+            CASE "Q"
+                nx = -1
+                ny = 0
+            CASE "D"
+                nx = 1
+                ny = 0
+            CASE CHR\$(27)
+                fini = 1
+        END SELECT
+    LOOP
+    ' Le demi-tour est interdit
+    IF nx <> -dx OR ny <> -dy THEN
+        dx = nx
+        dy = ny
+    END IF
+END SUB
+
+SUB Avancer
+    x = px(1) + dx
+    y = py(1) + dy
+    ' Collision avec un mur
+    IF x < 1 OR x > largeur OR y < 1 OR y > hauteur THEN
+        fini = 1
+        EXIT SUB
+    END IF
+    ' Collision avec le corps (la queue va se déplacer)
+    FOR i = 1 TO longueur - 1
+        IF px(i) = x AND py(i) = y THEN fini = 1
+    NEXT i
+    IF fini = 1 THEN EXIT SUB
+
+    mange = 0
+    IF x = pommex AND y = pommey THEN mange = 1
+    IF mange = 1 THEN
+        longueur = longueur + 1
+        score = score + 10
+    ELSE
+        LOCATE py(longueur) + 2, px(longueur) + 1
+        PRINT " ";
+    END IF
+
+    ' Chaque anneau prend la place du précédent
+    FOR i = longueur TO 2 STEP -1
+        px(i) = px(i - 1)
+        py(i) = py(i - 1)
+    NEXT i
+    px(1) = x
+    py(1) = y
+    COLOR 10
+    LOCATE py(2) + 2, px(2) + 1
+    PRINT "o";
+    LOCATE y + 2, x + 1
+    PRINT "O";
+
+    IF mange = 1 THEN
+        COLOR 15
+        LOCATE 1, 8
+        PRINT score;
+        IF longueur = 200 THEN
+            fini = 1
+        ELSE
+            CALL PlacerPomme
+        END IF
+    END IF
+END SUB
+
+SUB Attendre (duree)
+    DIM debut AS DOUBLE
+    debut = TIMER
+    DO
+        ' Le second test évite un blocage à minuit
+    LOOP UNTIL TIMER - debut >= duree OR TIMER < debut
+END SUB''',
+      explanation: 'La boucle de jeu répète trois étapes : lire le clavier, avancer, attendre. Seules les cases qui changent sont redessinées : la queue est effacée et la tête ajoutée, ce qui évite le scintillement. Quand une pomme est mangée, on n\'efface pas la queue : le serpent s\'allonge donc d\'un anneau. La direction est comparée à celle du dernier déplacement pour interdire le demi-tour.',
+      improvements: [
+        'Enregistrer le meilleur score dans un fichier',
+        'Ajouter des obstacles',
+        'Faire traverser les murs au serpent',
+        'Ajouter des pommes bonus qui disparaissent',
+        'Créer une version graphique avec SCREEN et LINE',
+      ],
+      isGrandProject: true,
+      order: 32,
     ),
   ];
 }

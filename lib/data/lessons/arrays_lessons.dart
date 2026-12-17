@@ -462,5 +462,128 @@ List<Lesson> getArraysLessons() {
         ),
       ],
     ),
+    Lesson(
+      id: 'arr_05',
+      title: 'Tableaux dynamiques et SWAP',
+      subtitle: 'Choisir la taille pendant le programme et échanger des valeurs',
+      level: 4,
+      order: 5,
+      category: 'Tableaux',
+      tags: const ['REDIM', 'UBOUND', 'SWAP', 'tri'],
+      sections: [
+        LessonSection(
+          title: 'Une taille choisie pendant le programme',
+          content:
+              'Avec DIM, la taille est fixée à l\'avance. Si l\'on ne connaît pas encore le nombre d\'éléments, REDIM crée le tableau avec la taille voulue au moment voulu :\n'
+              '\n'
+              'INPUT "Combien de notes ? ", n\n'
+              'REDIM notes(n)\n'
+              'FOR i = 1 TO n\n'
+              '    INPUT "Note : ", notes(i)\n'
+              'NEXT i\n'
+              'PRINT "Dernière note :"; notes(n)\n'
+              '\n'
+              'Un tel tableau s\'appelle un tableau dynamique.',
+        ),
+        LessonSection(
+          title: 'Agrandir un tableau',
+          content:
+              'On peut utiliser REDIM plusieurs fois, mais attention : le contenu est effacé à chaque fois.\n'
+              '\n'
+              'REDIM t(3)\n'
+              't(1) = 50\n'
+              'REDIM t(10)\n'
+              'PRINT t(1)\n'
+              '\n'
+              'Ce programme affiche 0.\n'
+              '\n'
+              'Avec QB64 et FreeBASIC, le mot PRESERVE garde les valeurs :\n'
+              '\n'
+              'REDIM t(3)\n'
+              't(1) = 50\n'
+              'REDIM PRESERVE t(10)\n'
+              'PRINT t(1)\n'
+              '\n'
+              'Cette fois, le programme affiche 50. QBasic ne connaît pas PRESERVE.',
+        ),
+        LessonSection(
+          title: 'Connaître la taille : UBOUND',
+          content:
+              'La fonction UBOUND donne le plus grand indice d\'un tableau. La boucle s\'adapte alors toute seule :\n'
+              '\n'
+              'REDIM t(5)\n'
+              'FOR i = 1 TO UBOUND(t)\n'
+              '    t(i) = i * i\n'
+              'NEXT i\n'
+              'PRINT "Dernier carré :"; t(UBOUND(t))\n'
+              '\n'
+              'Si vous changez la taille du tableau, vous n\'avez rien d\'autre à modifier.',
+        ),
+        LessonSection(
+          title: 'Échanger deux valeurs : SWAP',
+          content:
+              'Pour échanger a et b sans SWAP, il faut une troisième variable :\n'
+              '\n'
+              'a = 10\n'
+              'b = 20\n'
+              'temp = a\n'
+              'a = b\n'
+              'b = temp\n'
+              '\n'
+              'L\'instruction SWAP fait la même chose en une ligne :\n'
+              '\n'
+              'a = 10\n'
+              'b = 20\n'
+              'SWAP a, b\n'
+              'PRINT a; b\n'
+              '\n'
+              'Ce programme affiche 20 puis 10. Les deux variables doivent être du même type.',
+        ),
+        LessonSection(
+          title: 'Exemple : trier avec SWAP',
+          content:
+              'Le tri à bulles compare chaque valeur à la suivante et les échange si elles sont dans le mauvais ordre :\n'
+              '\n'
+              'INPUT "Combien de nombres ? ", n\n'
+              'REDIM t(n)\n'
+              'FOR i = 1 TO n\n'
+              '    INPUT "Nombre : ", t(i)\n'
+              'NEXT i\n'
+              '\n'
+              'FOR i = 1 TO n - 1\n'
+              '    FOR j = 1 TO n - i\n'
+              '        IF t(j) > t(j + 1) THEN SWAP t(j), t(j + 1)\n'
+              '    NEXT j\n'
+              'NEXT i\n'
+              '\n'
+              'FOR i = 1 TO n\n'
+              '    PRINT t(i);\n'
+              'NEXT i\n'
+              'PRINT\n'
+              '\n'
+              'On peut échanger deux cases d\'un tableau comme deux variables ordinaires.',
+        ),
+        LessonSection(
+          title: 'Erreurs courantes',
+          content:
+              '1. Croire que REDIM garde les valeurs :\n'
+              '   Sans PRESERVE, tout revient à zéro.\n'
+              '\n'
+              '2. Utiliser REDIM sur un tableau déclaré avec DIM et une taille fixe :\n'
+              '   BASIC refuse. Créez le tableau directement avec REDIM.\n'
+              '\n'
+              '3. Échanger un texte et un nombre avec SWAP :\n'
+              '   BASIC signale une erreur de type.\n'
+              '\n'
+              '4. Comparer avec la case suivante au dernier tour :\n'
+              '   La boucle doit s\'arrêter une case avant la fin, sinon on sort du tableau.',
+          exercise:
+              'Créez un programme qui :\n'
+              '1. Demande un nombre d\'élèves, puis leurs noms, et les affiche en ordre inverse.\n'
+              '2. Trie des prénoms par ordre alphabétique.\n'
+              '3. Mélange un tableau de 10 nombres en échangeant des cases au hasard.',
+        ),
+      ],
+    ),
   ];
 }

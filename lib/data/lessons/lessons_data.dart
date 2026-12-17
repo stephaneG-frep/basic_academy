@@ -10,6 +10,7 @@ import 'files_lessons.dart';
 import 'structured_lessons.dart';
 import 'advanced_lessons.dart';
 import 'history_lessons.dart';
+import 'games_lessons.dart';
 
 class LessonLevel {
   final String name;
@@ -30,6 +31,9 @@ class LessonsData {
     LessonLevel(name: 'Programmation structurée', lessons: getStructuredLessons()),
     LessonLevel(name: 'BASIC avancé', lessons: getAdvancedLessons()),
     LessonLevel(name: 'Histoire de BASIC', lessons: getHistoryLessons()),
+    // Toujours ajouter un niveau à la fin : les clés enregistrées dépendent
+    // de la position (voir allKeys).
+    LessonLevel(name: 'Graphisme et jeux', lessons: getGamesLessons()),
   ];
 
   static final List<Lesson> all = [for (final l in levels) ...l.lessons];

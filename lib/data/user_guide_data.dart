@@ -31,7 +31,7 @@ class UserGuideData {
       title: 'Cours',
       description: 'Leçons et apprentissage',
       content:
-          'Les leçons sont réparties en 10 niveaux, de la découverte au BASIC avancé, plus une section sur l\'histoire du langage. '
+          'Les leçons sont réparties en 10 niveaux, de la découverte au BASIC avancé, plus deux sections : l\'histoire du langage, puis le graphisme et les jeux. '
           'Chaque leçon contient des explications, des exemples de code à copier et souvent un exercice à faire vous-même. '
           'À la fin, appuyez sur « Marquer comme terminée ». '
           'Vous pouvez suivre les leçons dans l\'ordre que vous voulez et les revoir quand vous voulez.',
