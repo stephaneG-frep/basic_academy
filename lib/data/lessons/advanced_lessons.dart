@@ -38,7 +38,7 @@ List<Lesson> getAdvancedLessons() {
               '  nom = "Alice"\n\n'
               "STRING * n : chaîne de longueur fixe.\n"
               "  DIM code AS STRING * 5\n"
-              '  code = "ABC"  stocke "ABC  " (5 caractères)\n\n'
+              '  code = "ABC"  \' stocke "ABC  " (5 caractères)\n\n'
               "Les chaînes à longueur fixe sont utiles dans les enregistrements (TYPE) "
               "car elles garantissent une taille constante.\n\n"
               "ATTENTION : si vous assignez une chaîne plus longue que la taille fixe, "
@@ -48,7 +48,7 @@ List<Lesson> getAdvancedLessons() {
           title: "Les ENUM : des constantes nommées",
           content:
               "ENUM permet de créer des énumérations (listes de valeurs nommées) :\n\n"
-              "TYPE JourSemaine\n"
+              "ENUM JourSemaine\n"
               "    Lundi = 1\n"
               "    Mardi = 2\n"
               "    Mercredi = 3\n"
@@ -56,7 +56,7 @@ List<Lesson> getAdvancedLessons() {
               "    Vendredi = 5\n"
               "    Samedi = 6\n"
               "    Dimanche = 7\n"
-              "END TYPE\n\n"
+              "END ENUM\n\n"
               "DIM aujourd_hui AS INTEGER\n"
               "aujourd_hui = 3  ' Mercredi\n\n"
               "SELECT CASE aujourd_hui\n"
@@ -143,8 +143,8 @@ List<Lesson> getAdvancedLessons() {
               "        Factoriel = n * Factoriel(n - 1)  ' cas récursif\n"
               "    END IF\n"
               "END FUNCTION\n\n"
-              "PRINT Factoriel(5)  → 120\n"
-              "PRINT Factoriel(10) → 3628800\n\n"
+              "PRINT Factoriel(5)  ' affiche 120\n"
+              "PRINT Factoriel(10) ' affiche 3628800\n\n"
               "Trace d'exécution pour Factoriel(5) :\n"
               "Factoriel(5) = 5 * Factoriel(4)\n"
               "  Factoriel(4) = 4 * Factoriel(3)\n"
@@ -265,8 +265,8 @@ List<Lesson> getAdvancedLessons() {
               "    v.vitesse = v.vitesse - decrement\n"
               "    IF v.vitesse < 0 THEN v.vitesse = 0\n"
               "END SUB\n\n"
-              "FUNCTION AfficherStatut(v AS Voiture)\n"
-              '    AfficherStatut = v.marque\$ + " " + v.modele\$ + " - " + STR\$(v.vitesse) + " km/h"\n'
+              "FUNCTION AfficherStatut\$(v AS Voiture)\n"
+              '    AfficherStatut\$ = v.marque + " " + v.modele + " - " + STR\$(v.vitesse) + " km/h"\n'
               "END FUNCTION\n\n"
               "DIM maVoiture AS Voiture\n"
               "maVoiture.marque = \"Tesla\"\n"
@@ -274,7 +274,7 @@ List<Lesson> getAdvancedLessons() {
               "maVoiture.annee = 2024\n"
               "maVoiture.vitesse = 0\n\n"
               "CALL Accelerer(maVoiture, 50)\n"
-              'PRINT AfficherStatut(maVoiture)  → "Tesla Model 3 - 50 km/h"',
+              'PRINT AfficherStatut\$(maVoiture)  \' affiche "Tesla Model 3 - 50 km/h"',
         ),
         LessonSection(
           title: "Encapsulation : protéger les données",
@@ -360,8 +360,8 @@ List<Lesson> getAdvancedLessons() {
               "END FUNCTION\n\n"
               "' Fichier : programme.bas\n"
               "#INCLUDE \"math_utils.bas\"\n\n"
-              'PRINT Carre(5)   → 25\n'
-              'PRINT Cube(3)    → 27\n\n'
+              'PRINT Carre(5)   \' affiche 25\n'
+              'PRINT Cube(3)    \' affiche 27\n\n'
               "Les modules permettent de réutiliser du code entre plusieurs programmes.",
         ),
         LessonSection(
@@ -386,7 +386,7 @@ List<Lesson> getAdvancedLessons() {
               "END FUNCTION\n\n"
               "On inclut cette bibliothèque dans n'importe quel programme :\n"
               "#INCLUDE \"strings.bas\"\n"
-              'PRINT CompterVoyelles("Bonjour")  → 3',
+              'PRINT CompterVoyelles("Bonjour")  \' affiche 3',
         ),
         LessonSection(
           title: "Arguments de ligne de commande (CLI)",

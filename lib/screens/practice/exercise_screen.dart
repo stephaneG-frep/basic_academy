@@ -3,20 +3,34 @@ import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../data/exercises/exercises_data.dart';
+import '../../models/exercise.dart';
 
 class ExerciseScreen extends StatefulWidget {
-  final String category;
+  /// Exercice à afficher en premier ; par défaut, le premier non réussi.
+  final String? initialExerciseId;
 
-  const ExerciseScreen({super.key, required this.category});
+  const ExerciseScreen({super.key, this.initialExerciseId});
 
   @override
   State<ExerciseScreen> createState() => _ExerciseScreenState();
 }
 
 class _ExerciseScreenState extends State<ExerciseScreen> {
-  int _currentIndex = 0;
+  final List<Exercise> _exercises = ExercisesData.all;
+  late int _currentIndex;
   int? _selectedAnswer;
   bool _answered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final progress = context.read<ProgressProvider>();
+    final id = widget.initialExerciseId;
+    final index = _exercises.indexWhere(
+      (e) => id == null ? !progress.isExerciseCompleted(e.id) : e.id == id,
+    );
+    _currentIndex = index < 0 ? 0 : index;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,16 +39,8 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
-    final exercises = ExercisesData.getByCategory(widget.category);
-    if (exercises.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Exercices')),
-        body: const Center(child: Text('Aucun exercice disponible')),
-      );
-    }
-
-    final exercise = exercises[_currentIndex];
-    final total = exercises.length;
+    final exercise = _exercises[_currentIndex];
+    final total = _exercises.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -128,11 +134,11 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                 if (isCorrect) {
                   bgColor = isRetro
                       ? const Color(0xFF33FF33).withValues(alpha: 0.15)
-                      : Colors.green.shade50;
+                      : Colors.green.withValues(alpha: 0.2);
                 } else if (isSelected && !isCorrect) {
                   bgColor = isRetro
                       ? const Color(0xFFFF6584).withValues(alpha: 0.15)
-                      : Colors.red.shade50;
+                      : Colors.red.withValues(alpha: 0.2);
                 }
               }
 
@@ -150,7 +156,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                               _selectedAnswer = val;
                               _answered = true;
                               if (val == exercise.correctIndex) {
-                                progress.completeExercise(widget.category);
+                                progress.completeExercise(exercise.id);
                               }
                             });
                           },
@@ -173,7 +179,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
               Card(
                 color: isRetro
                     ? const Color(0xFF33FF33).withValues(alpha: 0.05)
-                    : Colors.blue.shade50,
+                    : cs.surfaceContainerHighest,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -193,7 +199,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                           const SizedBox(width: 8),
                           Text(
                             _selectedAnswer == exercise.correctIndex
-                                ? 'Correct!'
+                                ? 'Correct !'
                                 : 'Incorrect',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
@@ -230,14 +236,14 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                             _answered = false;
                           });
                         }
-                      : null,
+                      : () => Navigator.maybePop(context),
                   style: FilledButton.styleFrom(
                     backgroundColor: isRetro ? const Color(0xFF33FF33) : null,
                     foregroundColor: isRetro ? const Color(0xFF0A0A0A) : null,
                   ),
                   child: Text(_currentIndex < total - 1
                       ? 'Exercice suivant'
-                      : 'Terminé!'),
+                      : 'Terminer'),
                 ),
               ),
           ],

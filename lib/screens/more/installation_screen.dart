@@ -33,8 +33,6 @@ class _InstallationScreenState extends State<InstallationScreen>
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
-    final guides = InstallationData.guides;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -64,9 +62,9 @@ class _InstallationScreenState extends State<InstallationScreen>
       body: TabBarView(
         controller: _tabController,
         children: [
-          _GuidePage(guide: guides.windows, isRetro: isRetro),
-          _GuidePage(guide: guides.linux, isRetro: isRetro),
-          _GuidePage(guide: guides.macos, isRetro: isRetro),
+          _GuidePage(guide: InstallationData.windows, isRetro: isRetro),
+          _GuidePage(guide: InstallationData.linux, isRetro: isRetro),
+          _GuidePage(guide: InstallationData.macos, isRetro: isRetro),
         ],
       ),
     );
@@ -187,7 +185,7 @@ class _GuidePage extends StatelessWidget {
                                           .showSnackBar(
                                         const SnackBar(
                                             content:
-                                                Text('Commande copiée!')),
+                                                Text('Commande copiée !')),
                                       );
                                     },
                                     padding: EdgeInsets.zero,

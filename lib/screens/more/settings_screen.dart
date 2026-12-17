@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
-import '../../core/constants/app_constants.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -60,7 +59,8 @@ class SettingsScreen extends StatelessWidget {
                     label: 'Clair',
                     icon: Icons.light_mode,
                     color: cs.primary,
-                    isSelected: themeProvider.themeMode == ThemeMode.light,
+                    isSelected:
+                        !isRetro && themeProvider.themeMode == ThemeMode.light,
                     onTap: () => themeProvider.setThemeMode(ThemeMode.light),
                     isRetro: false,
                   ),
@@ -69,8 +69,19 @@ class SettingsScreen extends StatelessWidget {
                     label: 'Sombre',
                     icon: Icons.dark_mode,
                     color: cs.primary,
-                    isSelected: themeProvider.themeMode == ThemeMode.dark,
+                    isSelected:
+                        !isRetro && themeProvider.themeMode == ThemeMode.dark,
                     onTap: () => themeProvider.setThemeMode(ThemeMode.dark),
+                    isRetro: false,
+                  ),
+                  const SizedBox(height: 8),
+                  _ThemeOption(
+                    label: 'Système',
+                    icon: Icons.brightness_auto,
+                    color: cs.primary,
+                    isSelected:
+                        !isRetro && themeProvider.themeMode == ThemeMode.system,
+                    onTap: () => themeProvider.setThemeMode(ThemeMode.system),
                     isRetro: false,
                   ),
                   const SizedBox(height: 8),
@@ -78,11 +89,8 @@ class SettingsScreen extends StatelessWidget {
                     label: 'Mode rétro CRT',
                     icon: Icons.monitor,
                     color: const Color(0xFF33FF33),
-                    isSelected: themeProvider.themeMode == ThemeMode.system &&
-                        isRetro,
-                    onTap: () {
-                      themeProvider.toggleRetroMode();
-                    },
+                    isSelected: isRetro,
+                    onTap: () => themeProvider.setRetro(true),
                     isRetro: true,
                   ),
                 ],

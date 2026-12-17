@@ -74,7 +74,18 @@ class StorageService {
     await _prefs.setString('notes_map', json.encode(notes));
   }
 
-  static Future<void> clearAll() async {
-    await _prefs.clear();
+  /// Programmes du Playground : nom → code.
+  static Map<String, String> getPrograms() {
+    final data = _prefs.getString('programs_map');
+    if (data == null) return {};
+    try {
+      return Map<String, String>.from(json.decode(data));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static Future<void> setPrograms(Map<String, String> programs) async {
+    await _prefs.setString('programs_map', json.encode(programs));
   }
 }

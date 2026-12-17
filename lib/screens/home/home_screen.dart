@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
-import '../../core/constants/app_constants.dart';
 import '../../core/routes/app_routes.dart';
+import '../../data/lessons/lessons_data.dart';
+import '../lessons/lesson_content_screen.dart';
+import '../main_shell.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -15,9 +17,10 @@ class HomeScreen extends StatelessWidget {
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
-    final totalLessons = 42;
     final completedLessons = progress.completedLessonsCount;
-    final overallProgress = totalLessons > 0 ? completedLessons / totalLessons : 0.0;
+    final overallProgress = completedLessons / progress.totalLessons;
+    final nextKey = progress.nextLessonKey;
+    final nextLesson = nextKey == null ? null : LessonsData.byKey(nextKey);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -33,13 +36,26 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Bienvenue dans BASIC Academy',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: isRetro ? const Color(0xFF33FF33) : cs.onPrimaryContainer,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Bienvenue dans BASIC Academy',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: isRetro ? const Color(0xFF33FF33) : cs.onPrimaryContainer,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Rechercher',
+                          icon: const Icon(Icons.search),
+                          color: isRetro ? const Color(0xFF33FF33) : cs.onPrimaryContainer,
+                          onPressed: () => Navigator.pushNamed(context, AppRoutes.search),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -122,13 +138,15 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 title: Text(
-                  progress.lastLessonTitle ?? 'Les variables en BASIC',
+                  nextLesson?.title ?? 'Parcours terminé, bravo !',
                   style: TextStyle(
                     color: isRetro ? const Color(0xFF33FF33) : null,
                   ),
                 ),
                 subtitle: Text(
-                  'Niveau ${progress.lastLessonLevel ?? 0} - Leçon ${progress.lastLessonIndex ?? 1}',
+                  nextLesson == null
+                      ? 'Revoyez les leçons quand vous voulez'
+                      : 'Niveau ${nextLesson.level} - Leçon ${nextLesson.order}',
                   style: TextStyle(
                     color: isRetro
                         ? const Color(0xFF33FF33).withValues(alpha: 0.6)
@@ -136,12 +154,26 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 trailing: FilledButton(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.lessons),
+                  onPressed: () {
+                    if (nextKey == null || nextLesson == null) {
+                      MainShell.openTab(context, MainShell.lessonsTab);
+                      return;
+                    }
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => LessonContentScreen(
+                          lessonId: nextKey,
+                          lesson: nextLesson,
+                        ),
+                      ),
+                    );
+                  },
                   style: FilledButton.styleFrom(
                     backgroundColor: isRetro ? const Color(0xFF33FF33) : null,
                     foregroundColor: isRetro ? const Color(0xFF0A0A0A) : null,
                   ),
-                  child: const Text('Continuer'),
+                  child: Text(nextLesson == null ? 'Cours' : 'Continuer'),
                 ),
               ),
             ),
@@ -158,13 +190,15 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            GridView.count(
-              crossAxisCount: 2,
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.8,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                mainAxisExtent: 80 + MediaQuery.textScalerOf(context).scale(50),
+              ),
               children: [
                 _StatCard(
                   icon: Icons.menu_book,
@@ -212,7 +246,7 @@ class HomeScreen extends StatelessWidget {
                 _QuickAccessCard(
                   icon: Icons.school,
                   label: 'Cours',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.lessons),
+                  onTap: () => MainShell.openTab(context, MainShell.lessonsTab),
                   isRetro: isRetro,
                 ),
                 _QuickAccessCard(
@@ -224,13 +258,13 @@ class HomeScreen extends StatelessWidget {
                 _QuickAccessCard(
                   icon: Icons.quiz,
                   label: 'Exercices',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.practice),
+                  onTap: () => MainShell.openTab(context, MainShell.practiceTab),
                   isRetro: isRetro,
                 ),
                 _QuickAccessCard(
                   icon: Icons.construction,
                   label: 'Mini-projets',
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.projects),
+                  onTap: () => MainShell.openTab(context, MainShell.projectsTab),
                   isRetro: isRetro,
                 ),
                 _QuickAccessCard(
@@ -320,7 +354,6 @@ class _QuickAccessCard extends StatelessWidget {
     final width = (MediaQuery.of(context).size.width - 44) / 2;
     return SizedBox(
       width: width,
-      height: 90,
       child: Card(
         color: isRetro ? const Color(0xFF111111) : null,
         child: InkWell(

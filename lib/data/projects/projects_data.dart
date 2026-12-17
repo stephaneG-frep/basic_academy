@@ -325,7 +325,8 @@ List<Project> getAllProjects() {
         'Vérifier la victoire',
       ],
       hint: 'RND(1) retourne un nombre entre 0 et 1. Multipliez par 100 et arrondissez.',
-      solution: '''10 PRINT "=== NOMBRE MYSTÈRE ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== NOMBRE MYSTÈRE ==="
 20 PRINT "Je pense à un nombre entre 1 et 100..."
 30 SECRET = INT(RND(1) * 100) + 1
 40 ESSAIS = 0
@@ -371,7 +372,8 @@ List<Project> getAllProjects() {
         'Mettre à jour le score',
       ],
       hint: 'Attribuez un nombre à chaque choix : 1=pierre, 2=feuille, 3=ciseaux.',
-      solution: '''10 PRINT "=== PIERRE-FEUILLE-CISEAUX ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== PIERRE-FEUILLE-CISEAUX ==="
 20 JSCORE = 0
 30 OSCORE = 0
 40 PRINT "1-Pierre  2-Feuille  3-Ciseaux"
@@ -423,7 +425,8 @@ List<Project> getAllProjects() {
         'Afficher les résultats',
       ],
       hint: 'INT(RND(1)*6)+1 génère un nombre aléatoire entre 1 et 6.',
-      solution: '''10 PRINT "=== JEU DE DÉS ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== JEU DE DÉS ==="
 20 D1 = INT(RND(1) * 6) + 1
 30 D2 = INT(RND(1) * 6) + 1
 40 T = D1 + D2
@@ -538,14 +541,15 @@ List<Project> getAllProjects() {
         'Construire la chaîne résultat',
       ],
       hint: 'Utilisez une chaîne contenant tous les caractères possibles et RND pour en choisir un au hasard.',
-      solution: '''10 PRINT "=== GÉNÉRATEUR DE MOT DE PASSE ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== GÉNÉRATEUR DE MOT DE PASSE ==="
 20 LET CHARS\$ = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 30 LET NCHARS = LEN(CHARS\$)
 40 INPUT "Longueur du mot de passe : ", L
 50 LET MOT\$ = ""
 60 FOR I = 1 TO L
-70 LET POS = INT(RND(1) * NCHARS) + 1
-80 LET MOT\$ = MOT\$ + MID\$(CHARS\$, POS, 1)
+70 LET P = INT(RND(1) * NCHARS) + 1
+80 LET MOT\$ = MOT\$ + MID\$(CHARS\$, P, 1)
 90 NEXT I
 100 PRINT "Mot de passe généré : "; MOT\$
 110 INPUT "Générer un autre ? (O/N) : ", REP\$
@@ -651,6 +655,7 @@ List<Project> getAllProjects() {
       hint: 'Utilisez DIM pour déclarer le tableau et FOR pour le remplir.',
       solution: '''10 PRINT "=== GESTIONNAIRE DE NOTES ==="
 20 INPUT "Nombre de notes : ", N
+25 IF N < 1 THEN PRINT "Il faut au moins une note." : GOTO 20
 30 DIM NOTES(N)
 40 SOMME = 0
 50 MAX = 0
@@ -1076,13 +1081,13 @@ List<Project> getAllProjects() {
 20 DIM G(9)
 30 FOR I = 1 TO 9 : G(I) = 0 : NEXT I
 40 J = 1
-50 GOSUB 1000
-60 PRINT "Joueur "; J; " ("; : IF J=1 THEN PRINT "X"; : IF J=2 THEN PRINT "O";
-70 PRINT ") - Position (1-9) : ";
-80 INPUT "", POS
-90 IF POS < 1 OR POS > 9 THEN PRINT "Invalide !" : GOTO 60
-100 IF G(POS) <> 0 THEN PRINT "Occupé !" : GOTO 60
-110 G(POS) = J
+50 GOSUB 2000
+60 IF J = 1 THEN S\$ = "X" ELSE S\$ = "O"
+70 PRINT "Joueur "; J; " ("; S\$; ") - Position (1-9) : ";
+80 INPUT "", COUP
+90 IF COUP < 1 OR COUP > 9 THEN PRINT "Invalide !" : GOTO 60
+100 IF G(COUP) <> 0 THEN PRINT "Occupé !" : GOTO 60
+110 G(COUP) = J
 120 GOSUB 2000
 130 GOSUB 3000
 140 IF V = 1 THEN PRINT "Joueur "; J; " gagne !" : END
@@ -1092,25 +1097,7 @@ List<Project> getAllProjects() {
 180 NEXT I
 190 IF NUL = 1 THEN PRINT "Match nul !" : END
 200 IF J = 1 THEN J = 2 ELSE J = 1
-210 GOTO 50
-1000 PRINT ""
-1010 PRINT " "; : GOSUB 1100 : PRINT " | "; : GOSUB 1110 : PRINT " | "; : GOSUB 1120
-1020 PRINT "---+---+---"
-1030 PRINT " "; : GOSUB 1130 : PRINT " | "; : GOSUB 1140 : PRINT " | "; : GOSUB 1150
-1040 PRINT "---+---+---"
-1050 PRINT " "; : GOSUB 1160 : PRINT " | "; : GOSUB 1170 : PRINT " | "; : GOSUB 1180
-1060 PRINT ""
-1070 RETURN
-1100 IF G(1)=0 THEN PRINT " "; : IF G(1)=1 THEN PRINT "X"; : IF G(1)=2 THEN PRINT "O";
-1110 IF G(2)=0 THEN PRINT " "; : IF G(2)=1 THEN PRINT "X"; : IF G(2)=2 THEN PRINT "O";
-1120 IF G(3)=0 THEN PRINT " "; : IF G(3)=1 THEN PRINT "X"; : IF G(3)=2 THEN PRINT "O";
-1130 IF G(4)=0 THEN PRINT " "; : IF G(4)=1 THEN PRINT "X"; : IF G(4)=2 THEN PRINT "O";
-1140 IF G(5)=0 THEN PRINT " "; : IF G(5)=1 THEN PRINT "X"; : IF G(5)=2 THEN PRINT "O";
-1150 IF G(6)=0 THEN PRINT " "; : IF G(6)=1 THEN PRINT "X"; : IF G(6)=2 THEN PRINT "O";
-1160 IF G(7)=0 THEN PRINT " "; : IF G(7)=1 THEN PRINT "X"; : IF G(7)=2 THEN PRINT "O";
-1170 IF G(8)=0 THEN PRINT " "; : IF G(8)=1 THEN PRINT "X"; : IF G(8)=2 THEN PRINT "O";
-1180 IF G(9)=0 THEN PRINT " "; : IF G(9)=1 THEN PRINT "X"; : IF G(9)=2 THEN PRINT "O";
-1190 RETURN
+210 GOTO 60
 2000 PRINT "--- GRILLE ---"
 2010 FOR R = 0 TO 2
 2020 FOR C = 0 TO 2
@@ -1174,51 +1161,48 @@ List<Project> getAllProjects() {
 30 PRINT "Trouvez la clé pour sortir !"
 40 PIECE = 1
 50 CLE = 0
-60 ON PIECE GOSUB 100, 200, 300, 400, 500
+60 ON PIECE GOSUB 1000, 2000, 3000, 4000, 5000
 70 INPUT "Choix : ", CH
-80 IF PIECE = 1 THEN GOSUB 600
-90 IF PIECE = 2 THEN GOSUB 700
-100 IF PIECE = 3 THEN GOSUB 800
-110 IF PIECE = 4 THEN GOSUB 900
-120 IF PIECE = 5 THEN GOSUB 1000
-130 GOTO 60
-100 PRINT "--- ENTRÉE ---"
+80 ON PIECE GOSUB 1100, 2100, 3100, 4100, 5100
+90 GOTO 60
+1000 PRINT "--- ENTRÉE ---"
 1010 PRINT "Vous êtes à l'entrée du donjon."
-1020 PRINT "1-Aller au couloir  2-Aller à la salle au trésor"
+1020 PRINT "1-Aller au couloir  2-Aller à la porte de sortie"
 1030 RETURN
-200 PRINT "--- COULOIR ---"
+1100 IF CH = 1 THEN PIECE = 2
+1110 IF CH = 2 THEN PIECE = 5
+1120 RETURN
+2000 PRINT "--- COULOIR ---"
 2010 PRINT "Un couloir sombre avec des torches."
-2020 PRINT "1-Aller à la bibliothèque  2-Aller à la cuisine  3-Retour"
+2020 PRINT "1-Aller à la bibliothèque  2-Aller à la cuisine  3-Retour à l'entrée"
 2030 RETURN
-300 PRINT "--- BIBLIOTHÈQUE ---"
-2010 PRINT "Des livres anciens partout."
-3020 PRINT "1-Prendre un grimoire  2-Retour au couloir"
+2100 IF CH = 1 THEN PIECE = 3
+2110 IF CH = 2 THEN PIECE = 4
+2120 IF CH = 3 THEN PIECE = 1
+2130 RETURN
+3000 PRINT "--- BIBLIOTHÈQUE ---"
+3010 PRINT "Des livres anciens partout."
+3020 PRINT "1-Lire un grimoire  2-Retour au couloir"
 3030 RETURN
-400 PRINT "--- CUISINE ---"
-2010 PRINT "Une cuisine abandonnée."
-4020 IF CLE = 0 THEN PRINT "Vous trouvez une CLÉ sous une table !"
-4030 CLE = 1
-4040 PRINT "1-Prendre la clé  2-Retour au couloir"
-4050 RETURN
-500 PRINT "--- SORTIE ---"
+3100 IF CH = 1 THEN PRINT "Le grimoire dit : la clé est dans la cuisine."
+3110 IF CH = 2 THEN PIECE = 2
+3120 RETURN
+4000 PRINT "--- CUISINE ---"
+4010 PRINT "Une cuisine abandonnée."
+4020 IF CLE = 0 THEN PRINT "Une CLÉ brille sous une table !"
+4030 PRINT "1-Fouiller sous la table  2-Retour au couloir"
+4040 RETURN
+4100 IF CH = 1 AND CLE = 1 THEN PRINT "Il n'y a plus rien ici."
+4110 IF CH = 1 AND CLE = 0 THEN CLE = 1 : PRINT "Vous prenez la clé !"
+4120 IF CH = 2 THEN PIECE = 2
+4130 RETURN
+5000 PRINT "--- PORTE DE SORTIE ---"
 5010 IF CLE = 1 THEN PRINT "Vous utilisez la clé et sortez ! VICTOIRE !" : END
 5020 PRINT "La porte est verrouillée. Il vous faut une clé."
-5030 PRINT "1-Retour au couloir"
+5030 PRINT "1-Retour à l'entrée"
 5040 RETURN
-600 IF CH = 1 THEN PIECE = 2
-610 IF CH = 2 THEN PIECE = 5
-620 RETURN
-700 IF CH = 1 THEN PIECE = 3
-710 IF CH = 2 THEN PIECE = 4
-720 IF CH = 3 THEN PIECE = 1
-730 RETURN
-800 IF CH = 1 THEN PRINT "Vous avez le grimoire !"
-810 IF CH = 2 THEN PIECE = 2
-820 RETURN
-900 IF CH = 2 THEN PIECE = 2
-910 RETURN
-1000 IF CH = 1 THEN PIECE = 2
-1010 RETURN''',
+5100 IF CH = 1 THEN PIECE = 1
+5110 RETURN''',
       explanation: 'Le jeu utilise un numéro de pièce (PIECE) pour suivre la position du joueur. Chaque pièce a sa description et ses choix. La variable CLE suit la progression du joueur.',
       improvements: [
         'Ajouter des ennemis avec combat',
@@ -1252,13 +1236,14 @@ List<Project> getAllProjects() {
         'Gestion de l\'inventaire',
       ],
       hint: 'Commencez par le système de combat avant d\'ajouter les autres mécaniques.',
-      solution: '''10 PRINT "=== MINI RPG : LE DONJON ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== MINI RPG : LE DONJON ==="
 20 INPUT "Nom du héros : ", NOM\$
 30 HP = 100
 40 ATK = 15
-50 DEF = 5
+50 DFS = 5
 60 NIV = 1
-70 EXP = 0
+70 XP = 0
 80 GOLD = 0
 90 PRINT NOM\$; " entre dans le donjon..."
 100 PRINT ""
@@ -1271,8 +1256,9 @@ List<Project> getAllProjects() {
 170 INPUT "Choix : ", C
 180 IF C = 1 THEN GOTO 110
 190 IF C = 2 THEN GOSUB 400
-200 IF C = 3 THEN GOSUB 700
+200 IF C = 3 THEN GOSUB 800
 210 IF C = 4 THEN PRINT "Au revoir, "; NOM\$; " !" : END
+215 IF HP <= 0 THEN GOTO 300
 220 GOTO 160
 300 PRINT ""
 310 PRINT NOM\$; " est tombé au combat..."
@@ -1282,42 +1268,43 @@ List<Project> getAllProjects() {
 410 T = INT(RND(1) * 100) + 1
 420 IF T <= 50 THEN GOLD = GOLD + INT(RND(1) * 20) : PRINT "Vous trouvez de l'or !"
 430 IF T > 50 AND T <= 80 THEN PRINT "Rien ici..."
-440 IF T > 80 THEN GOTO 110
+440 IF T > 80 THEN E = INT(RND(1) * 3) + 1 : GOSUB 500 : GOSUB 600
 450 RETURN
 500 IF E = 1 THEN EN\$ = "Gobelin" : EHP = 30 : EATK = 8 : EDEF = 2 : EEXP = 20 : EGOLD = 10
-510 IF E = 2 THEN EN\$ = "Orc" ; EHP = 50 : EATK = 12 : EDEF = 4 : EEXP = 35 : EGOLD = 25
-520 IF E = 3 THEN EN\$ = "Dragon" ; EHP = 80 : EATK = 18 : EDEF = 6 : EEXP = 60 : EGOLD = 50
+510 IF E = 2 THEN EN\$ = "Orc" : EHP = 50 : EATK = 12 : EDEF = 4 : EEXP = 35 : EGOLD = 25
+520 IF E = 3 THEN EN\$ = "Dragon" : EHP = 80 : EATK = 18 : EDEF = 6 : EEXP = 60 : EGOLD = 50
 530 PRINT "Un "; EN\$; " apparaît !"
 540 RETURN
 600 PRINT "--- COMBAT ---"
 610 PRINT NOM\$; " PV: "; HP; " vs "; EN\$; " PV: "; EHP
 620 INPUT "1-Attaquer  2-Fuir : ", AC
 630 IF AC = 2 THEN PRINT "Vous fuyez !" : RETURN
-640 DG = ATK - DEF + INT(RND(1) * 10)
+640 DG = ATK - EDEF + INT(RND(1) * 10)
 650 IF DG < 1 THEN DG = 1
 660 EHP = EHP - DG
 670 PRINT NOM\$; " inflige "; DG; " dégâts !"
-680 IF EHP <= 0 THEN GOTO 690
-690 EDG = EATK - DEF + INT(RND(1) * 5)
+680 IF EHP <= 0 THEN GOTO 740
+690 EDG = EATK - DFS + INT(RND(1) * 5)
 700 IF EDG < 1 THEN EDG = 1
 710 HP = HP - EDG
 720 PRINT EN\$; " inflige "; EDG; " dégâts !"
-730 IF EHP > 0 THEN GOTO 610
+725 IF HP <= 0 THEN RETURN
+730 GOTO 610
 740 PRINT EN\$; " est vaincu !"
-750 EXP = EXP + EEXP
+750 XP = XP + EEXP
 760 GOLD = GOLD + EGOLD
 770 PRINT "+"; EEXP; " EXP  +"; EGOLD; " Gold"
-780 IF EXP >= NIV * 50 THEN NIV = NIV + 1 : PRINT "*** NIVEAU "; NIV; " ! ***" : ATK = ATK + 3 : DEF = DEF + 1 : HP = HP + 20
+780 IF XP >= NIV * 50 THEN NIV = NIV + 1 : PRINT "*** NIVEAU "; NIV; " ! ***" : ATK = ATK + 3 : DFS = DFS + 1 : HP = HP + 20
 790 RETURN
-700 PRINT ""
-710 PRINT "=== STATS DE "; NOM\$; " ==="
-720 PRINT "Niveau : "; NIV
-730 PRINT "PV : "; HP
-740 PRINT "Attaque : "; ATK
-750 PRINT "Défense : "; DEF
-760 PRINT "EXP : "; EXP; " / "; NIV * 50
-770 PRINT "Gold : "; GOLD
-780 RETURN''',
+800 PRINT ""
+810 PRINT "=== STATS DE "; NOM\$; " ==="
+820 PRINT "Niveau : "; NIV
+830 PRINT "PV : "; HP
+840 PRINT "Attaque : "; ATK
+850 PRINT "Défense : "; DFS
+860 PRINT "EXP : "; XP; " / "; NIV * 50
+870 PRINT "Gold : "; GOLD
+880 RETURN''',
       explanation: 'Le jeu combine un système de personnage, des ennemis aléatoires, un combat au tour par tour avec calculs de dégâts, un système d\'expérience avec montée de niveau, et un système d\'exploration.',
       improvements: [
         'Ajouter des soins et potions',
@@ -1578,7 +1565,8 @@ List<Project> getAllProjects() {
         'Équilibrer la difficulté',
       ],
       hint: 'Planifiez la carte sur papier avant de coder.',
-      solution: '''10 PRINT "=== L'OMBRE DE MORGATH ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== L'OMBRE DE MORGATH ==="
 20 DIM LIEUX\$(10)
 30 DIM OBJETS\$(10)
 40 DIM INV\$(10)
@@ -1609,23 +1597,32 @@ List<Project> getAllProjects() {
 290 IF PVJ <= 0 THEN PRINT "Vous êtes mort..." : END
 300 GOTO 200
 1000 PRINT "Où aller ?"
-1010 IF PIECE = 1 THEN PRINT "1-Forêt  2-Village"
+1010 IF PIECE = 1 THEN PRINT "2-Forêt  4-Village"
 1020 IF PIECE = 2 THEN PRINT "1-Campement  3-Grotte"
 1030 IF PIECE = 3 THEN PRINT "2-Forêt  5-Temple"
 1040 IF PIECE = 4 THEN PRINT "1-Campement"
 1050 IF PIECE = 5 THEN PRINT "3-Grotte  6-Donjon"
 1060 IF PIECE = 6 THEN PRINT "5-Temple  7-Trésor"
 1070 IF PIECE = 7 THEN PRINT "6-Donjon  8-Sortie"
-1080 IF PIECE = 8 THEN GOSUB 5000
+1080 IF PIECE = 8 THEN PRINT "7-Trésor"
 1090 INPUT "", DEST
-1100 PIECE = DEST
-1110 RETURN
+1100 OK = 0
+1110 IF PIECE = 1 AND (DEST = 2 OR DEST = 4) THEN OK = 1
+1120 IF PIECE = 4 AND DEST = 1 THEN OK = 1
+1130 IF PIECE = 2 AND (DEST = 1 OR DEST = 3) THEN OK = 1
+1140 IF PIECE = 3 AND (DEST = 2 OR DEST = 5) THEN OK = 1
+1150 IF PIECE >= 5 AND PIECE <= 8 AND (DEST = PIECE - 1 OR DEST = PIECE + 1) AND DEST <= 8 THEN OK = 1
+1155 IF PIECE = 5 AND DEST = 4 THEN OK = 0
+1156 IF PIECE = 5 AND DEST = 3 THEN OK = 1
+1160 IF PIECE = 6 AND DEST = 7 AND BOSS_B = 0 THEN PRINT "Morgath bloque le passage !" : RETURN
+1170 IF OK = 1 THEN PIECE = DEST ELSE PRINT "Impossible d'aller là !"
+1180 RETURN
 2000 IF NINV = 0 THEN PRINT "Inventaire vide." : RETURN
 2010 FOR I = 1 TO NINV
 2020 PRINT I; ". "; INV\$(I)
 2030 NEXT I
 2040 RETURN
-3000 ON PIECE GOSUB 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800
+3000 ON PIECE GOSUB 3100, 3200, 3300, 3400, 3500, 3600, 3750, 3800
 3010 RETURN
 3100 PRINT "Un feu de camp brûle. Vous vous reposez."
 3110 PVJ = PVJ + 10
@@ -1634,12 +1631,12 @@ List<Project> getAllProjects() {
 3140 RETURN
 3200 PRINT "Des créatures vous attaquent !"
 3210 E = INT(RND(1) * 20) + 10
-3220 D = ATKJ - 5 + INT(RND(1) * 10)
 3230 PVJ = PVJ - E
 3240 PRINT "Vous perdez "; E; " PV !"
 3250 RETURN
-3300 PRINT "Vous trouvez une épée ancienne !"
-3310 IF NINV < 10 THEN NINV = NINV + 1 : INV\$(NINV) = "Épée ancienne" : ATKJ = ATKJ + 5
+3300 IF NINV > 0 THEN PRINT "La grotte est vide." : RETURN
+3305 PRINT "Vous trouvez une épée ancienne !"
+3310 NINV = NINV + 1 : INV\$(NINV) = "Épée ancienne" : ATKJ = ATKJ + 5
 3320 PRINT "Attaque +5 !"
 3330 RETURN
 3400 PRINT "Le forgeron vous aide."
@@ -1656,14 +1653,16 @@ List<Project> getAllProjects() {
 3640 D = ATKJ - 3 + INT(RND(1) * 10)
 3650 MHP = MHP - D
 3660 PRINT "Vous infligez "; D; " dégâts !"
-3670 IF MHP > 0 THEN MD = 15 - 5 + INT(RND(1) * 8) : PVJ = PVJ - MD : PRINT "Morgath frappe ! -"; MD; " PV"
+3670 IF MHP > 0 THEN MD = 10 + INT(RND(1) * 8) : PVJ = PVJ - MD : PRINT "Morgath frappe ! -"; MD; " PV"
 3680 WEND
 3690 IF PVJ <= 0 THEN PRINT "Vous êtes vaincu..." : END
 3700 BOSS_B = 1
 3710 PRINT "Morgath est vaincu !"
 3720 RETURN
+3750 PRINT "Un coffre rempli d'or !"
+3760 RETURN
 3800 PRINT "La sortie du donjon."
-3810 IF BOSS_B = 1 THEN PRINT "Vous avez vaincu Morgath ! Victoire !" : END
+3810 IF BOSS_B = 1 THEN PRINT "Vous avez vaincu Morgath !" : GOTO 5000
 3820 PRINT "Le boss n'est pas encore vaincu."
 3830 RETURN
 4000 PRINT "PV: "; PVJ; " ATK: "; ATKJ; " Objets: "; NINV
@@ -1709,7 +1708,8 @@ List<Project> getAllProjects() {
         'Équilibrer le jeu',
       ],
       hint: 'Utilisez des tableaux pour les sorts et objets disponibles par classe.',
-      solution: '''10 PRINT "=== CHRONICLES OF BASIC ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== CHRONICLES OF BASIC ==="
 20 PRINT "1-Nouveau Jeu  2-Charger"
 30 INPUT "Choix : ", C
 40 IF C = 2 THEN PRINT "Pas de sauvegarde..." : GOTO 10
@@ -1718,11 +1718,12 @@ List<Project> getAllProjects() {
 70 PRINT "2-Mage (PV:100 ATK:25 DEF:5 MANA:80)"
 80 PRINT "3-Voleur (PV:120 ATK:15 DEF:7 VIT:15)"
 90 INPUT "Classe : ", CL
+95 IF CL < 1 OR CL > 3 THEN GOTO 90
 100 NOM\$ = "Héros"
-110 IF CL = 1 THEN HP = 150 : ATK = 18 : DEF = 10 : MANA = 0 : VIT = 10
-120 IF CL = 2 THEN HP = 100 : ATK = 25 : DEF = 5 : MANA = 80 : VIT = 10
-130 IF CL = 3 THEN HP = 120 : ATK = 15 : DEF = 7 : MANA = 30 : VIT = 15
-140 NIV = 1 : EXP = 0 : GOLD = 50
+110 IF CL = 1 THEN HP = 150 : ATK = 18 : DFS = 10 : MANA = 0 : VIT = 10
+120 IF CL = 2 THEN HP = 100 : ATK = 25 : DFS = 5 : MANA = 80 : VIT = 10
+130 IF CL = 3 THEN HP = 120 : ATK = 15 : DFS = 7 : MANA = 30 : VIT = 15
+140 NIV = 1 : XP = 0 : GOLD = 50
 150 DIM INV\$(20)
 160 DIM QINV(20)
 170 DIM SORTS\$(10)
@@ -1731,7 +1732,8 @@ List<Project> getAllProjects() {
 200 NSORTS = 0
 210 ZONE = 1
 220 PRINT ""
-230 PRINT "=== ZONE : "; : ON ZONE GOSUB 2000, 2100, 2200, 2300
+230 PRINT "=== ZONE : ";
+235 ON ZONE GOSUB 2000, 2100, 2200, 2300
 240 PRINT ""
 250 PRINT "1-Combattre  2-Explorer  3-Inventaire"
 260 PRINT "4-Sorts  5-Magasin  6-Voyager  7-Stats"
@@ -1760,16 +1762,17 @@ List<Project> getAllProjects() {
 3040 WHILE EHP > 0 AND HP > 0
 3050 PRINT "1-Attaque  2-Sort  3-Fuir"
 3060 INPUT "Action : ", AC
-3070 IF AC = 3 THEN PRINT "Fuite !" : WEND : RETURN
-3080 IF AC = 1 THEN D = ATK - EATK/2 + INT(RND(1)*10) : EHP = EHP - D : PRINT "-"; D; " PV"
+3070 IF AC = 3 THEN PRINT "Fuite !" : RETURN
+3080 IF AC = 1 THEN D = ATK - EATK \\ 2 + INT(RND(1) * 10) : EHP = EHP - D : PRINT "-"; D; " PV"
 3090 IF AC = 2 AND NSORTS > 0 THEN GOSUB 6500
-3100 IF EHP > 0 THEN ED = EATK - DEF/2 + INT(RND(1)*8) : HP = HP - ED : PRINT "Ennemi -"; ED; " PV"
+3100 IF EHP > 0 THEN ED = EATK - DFS \\ 2 + INT(RND(1) * 8) : HP = HP - ED : PRINT "Ennemi -"; ED; " PV"
 3110 WEND
 3120 IF HP <= 0 THEN RETURN
-3130 GOLD = GOLD + INT(RND(1)*20*ZONE)
-3140 EXP = EXP + 15 * EZ
-3150 PRINT "Victoire ! Or+"; GOLD; " EXP+"; 15*EZ
-3160 IF EXP >= NIV * 60 THEN NIV = NIV + 1 : PRINT "*** NIVEL UP ***" : GOSUB 9500
+3125 G = INT(RND(1) * 20 * ZONE)
+3130 GOLD = GOLD + G
+3140 XP = XP + 15 * EZ
+3150 PRINT "Victoire ! Or +"; G; " EXP +"; 15 * EZ
+3160 IF XP >= NIV * 60 THEN NIV = NIV + 1 : PRINT "*** NIVEAU SUPÉRIEUR ***" : GOSUB 9500
 3170 RETURN
 4000 T = INT(RND(1)*100)
 4010 IF T < 40 THEN G = INT(RND(1)*15*ZONE)+5 : GOLD = GOLD + G : PRINT "Vous trouvez "; G; " or !"
@@ -1780,22 +1783,24 @@ List<Project> getAllProjects() {
 5010 FOR I = 1 TO NINV
 5020 PRINT I; ". "; INV\$(I); " x"; QINV(I)
 5030 NEXT I
-5040 RETURN
+5040 INPUT "Utiliser quel objet (0=aucun) : ", O
+5050 IF O < 1 OR O > NINV THEN RETURN
+5060 IF QINV(O) = 0 THEN PRINT "Vous n'en avez plus !" : RETURN
+5070 QINV(O) = QINV(O) - 1
+5080 IF INV\$(O) = "Potion" THEN HP = HP + 20 : PRINT "+20 PV"
+5090 IF INV\$(O) = "Élixir" THEN MANA = MANA + 30 : PRINT "+30 MANA"
+5100 RETURN
 6000 IF NSORTS = 0 THEN PRINT "Aucun sort." : RETURN
 6010 FOR I = 1 TO NSORTS
 6020 PRINT I; ". "; SORTS\$(I); " (MANA:"; MSORTS(I); ")"
 6030 NEXT I
-6040 INPUT "Utiliser quel sort : ", S
-6050 IF S < 1 OR S > NSORTS THEN RETURN
-6060 IF MANA < MSORTS(S) THEN PRINT "Mana insuffisant !" : RETURN
-6070 MANA = MANA - MSORTS(S)
-6080 PRINT "Sort lancé !"
+6040 PRINT "Les sorts se lancent pendant un combat."
 6090 RETURN
 6500 INPUT "Numéro du sort : ", S
 6510 IF S < 1 OR S > NSORTS THEN RETURN
 6520 IF MANA < MSORTS(S) THEN PRINT "Mana insuffisant !" : RETURN
 6530 MANA = MANA - MSORTS(S)
-6540 D = ATK * 2 - EATK/2 + INT(RND(1)*15)
+6540 D = ATK * 2 - EATK \\ 2 + INT(RND(1) * 15)
 6550 EHP = EHP - D
 6560 PRINT "Sort ! -"; D; " PV"
 6570 RETURN
@@ -1804,10 +1809,15 @@ List<Project> getAllProjects() {
 7020 PRINT "2-Élixir (30 MANA) - 20 or"
 7030 PRINT "3-Parchemin de Sort - 30 or"
 7040 INPUT "Acheter (0=pas) : ", A
-7050 IF A = 0 THEN RETURN
-7060 IF A = 1 AND GOLD >= 15 THEN GOLD = GOLD - 15 : GOSUB 9100 : INV\$(NINV) = "Potion" : QINV(NINV) = QINV(NINV)+1
-7070 IF A = 2 AND GOLD >= 20 THEN GOLD = GOLD - 20 : GOSUB 9100 : INV\$(NINV) = "Élixir" : QINV(NINV) = QINV(NINV)+1
-7080 IF A = 3 AND GOLD >= 30 THEN GOLD = GOLD - 30 : NSORTS = NSORTS + 1 : SORTS\$(NSORTS) = "Feu" : MSORTS(NSORTS) = 20
+7050 IF A = 1 THEN PRIX = 15 : N\$ = "Potion"
+7052 IF A = 2 THEN PRIX = 20 : N\$ = "Élixir"
+7054 IF A = 3 THEN PRIX = 30
+7056 IF A < 1 OR A > 3 THEN RETURN
+7060 IF GOLD < PRIX THEN PRINT "Pas assez d'or !" : RETURN
+7065 IF A = 3 AND NSORTS >= 10 THEN PRINT "Trop de sorts !" : RETURN
+7070 GOLD = GOLD - PRIX
+7080 IF A = 3 THEN NSORTS = NSORTS + 1 : SORTS\$(NSORTS) = "Feu" : MSORTS(NSORTS) = 20
+7085 IF A < 3 THEN GOSUB 9100
 7090 PRINT "Achat effectué !"
 7100 RETURN
 8000 PRINT "Zones : 1-Clairière  2-Plaine  3-Forêt  4-Donjon"
@@ -1817,16 +1827,20 @@ List<Project> getAllProjects() {
 9000 PRINT "=== STATS ==="
 9010 PRINT NOM\$; " (Niv."; NIV; ")"
 9020 PRINT "PV: "; HP; " MANA: "; MANA
-9030 PRINT "ATK: "; ATK; " DEF: "; DEF; " VIT: "; VIT
-9040 PRINT "Or: "; GOLD; " EXP: "; EXP; "/"; NIV*60
+9030 PRINT "ATK: "; ATK; " DEF: "; DFS; " VIT: "; VIT
+9040 PRINT "Or: "; GOLD; " EXP: "; XP; "/"; NIV*60
 9050 RETURN
-9100 NINV = NINV + 1
-9110 QINV(NINV) = 0
-9120 RETURN
+9100 FOR I = 1 TO NINV
+9110 IF INV\$(I) = N\$ THEN QINV(I) = QINV(I) + 1 : RETURN
+9120 NEXT I
+9130 NINV = NINV + 1
+9140 INV\$(NINV) = N\$
+9150 QINV(NINV) = 1
+9160 RETURN
 9500 PRINT "1-ATK+2  2-DEF+2  3-HP+15  4-MANA+10  5-VIT+2"
 9510 INPUT "Choix : ", P
 9520 IF P = 1 THEN ATK = ATK + 2
-9530 IF P = 2 THEN DEF = DEF + 2
+9530 IF P = 2 THEN DFS = DFS + 2
 9540 IF P = 3 THEN HP = HP + 15
 9550 IF P = 4 THEN MANA = MANA + 10
 9560 IF P = 5 THEN VIT = VIT + 2
@@ -1870,7 +1884,7 @@ List<Challenge> getAllChallenges() {
   return [
     Challenge(
       id: 'ch_01',
-      title: 'Rapidité : Affichage',
+      title: 'Affichage',
       durationMinutes: 5,
       difficulty: 'facile',
       description: 'Affichez votre nom, votre âge et votre ville en 3 lignes distinctes.',
@@ -1892,7 +1906,7 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_02',
-      title: 'Rapidité : Calcul',
+      title: 'Calcul',
       durationMinutes: 5,
       difficulty: 'facile',
       description: 'Calculez et affichez l\'aire d\'un cercle de rayon 7 (π = 3.14).',
@@ -1915,7 +1929,7 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_03',
-      title: 'Rapidité : Condition',
+      title: 'Condition',
       durationMinutes: 5,
       difficulty: 'moyen',
       description: 'Écrivez un programme qui demande un nombre et affiche "Positif", "Négatif" ou "Zéro".',
@@ -1937,7 +1951,7 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_04',
-      title: '10 minutes : FizzBuzz',
+      title: 'FizzBuzz',
       durationMinutes: 10,
       difficulty: 'moyen',
       description: 'Affichez les nombres de 1 à 30. Pour les multiples de 3, affichez "Fizz". Pour les multiples de 5, affichez "Buzz". Pour les multiples de 3 et 5, affichez "FizzBuzz".',
@@ -1963,7 +1977,7 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_05',
-      title: '10 minutes : Suite de Fibonacci',
+      title: 'Suite de Fibonacci',
       durationMinutes: 10,
       difficulty: 'moyen',
       description: 'Affichez les 15 premiers termes de la suite de Fibonacci : 0, 1, 1, 2, 3, 5, 8, 13...',
@@ -1990,7 +2004,7 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_06',
-      title: '10 minutes : Palindrome',
+      title: 'Palindrome',
       durationMinutes: 10,
       difficulty: 'moyen',
       description: 'Vérifiez si un mot saisi est un palindrome (se lit de la même façon dans les deux sens).',
@@ -2017,17 +2031,18 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_07',
-      title: '30 minutes : Tri à bulles',
+      title: 'Tri à bulles',
       durationMinutes: 30,
       difficulty: 'difficile',
       description: 'Implémentez un tri à bulles pour trier 10 nombres saisis par l\'utilisateur.',
       startingCode: '',
       solution: '''10 DIM T(10)
 20 FOR I = 1 TO 10
-30 INPUT "Nombre "; I; " : ", T(I)
+30 PRINT "Nombre "; I; " : ";
+35 INPUT "", T(I)
 40 NEXT I
 50 FOR I = 1 TO 9
-60 FOR J = 1 TO 9 - I
+60 FOR J = 1 TO 10 - I
 70 IF T(J) > T(J+1) THEN A = T(J) : T(J) = T(J+1) : T(J+1) = A
 80 NEXT J
 90 NEXT I
@@ -2050,7 +2065,7 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_08',
-      title: '30 minutes : Matrices',
+      title: 'Matrices',
       durationMinutes: 30,
       difficulty: 'difficile',
       description: 'Créez et affichez une multiplication de matrices 3×3.',
@@ -2061,13 +2076,15 @@ List<Challenge> getAllChallenges() {
 40 PRINT "Remplissage Matrice A :"
 50 FOR I = 1 TO 3
 60 FOR J = 1 TO 3
-70 INPUT "A("; I; ","; J; ") = ", A(I,J)
+70 PRINT "A("; I; ","; J; ") = ";
+75 INPUT "", A(I,J)
 80 NEXT J
 90 NEXT I
 100 PRINT "Remplissage Matrice B :"
 110 FOR I = 1 TO 3
 120 FOR J = 1 TO 3
-130 INPUT "B("; I; ","; J; ") = ", B(I,J)
+130 PRINT "B("; I; ","; J; ") = ";
+135 INPUT "", B(I,J)
 140 NEXT J
 150 NEXT I
 160 FOR I = 1 TO 3
@@ -2100,12 +2117,13 @@ List<Challenge> getAllChallenges() {
 
     Challenge(
       id: 'ch_09',
-      title: '30 minutes : Jeu de devinette avancé',
+      title: 'Jeu de devinette avancé',
       durationMinutes: 30,
       difficulty: 'difficile',
-      description: 'Créez un jeu de devinette avec 3 niveaux de difficulté, un mode 2 joueurs et des statistiques.',
+      description: 'Créez un jeu de devinette avec 3 niveaux de difficulté et une appréciation selon le nombre d\'essais.',
       startingCode: '',
-      solution: '''10 PRINT "=== DEVINETTE AVANCÉE ==="
+      solution: '''5 RANDOMIZE TIMER
+10 PRINT "=== DEVINETTE AVANCÉE ==="
 20 PRINT "1-Facile (1-50)  2-Moyen (1-100)  3-Difficile (1-500)"
 30 INPUT "Niveau : ", NIV
 40 IF NIV = 1 THEN MAX = 50
@@ -2121,7 +2139,7 @@ List<Challenge> getAllChallenges() {
 140 GOTO 90
 200 PRINT "Trouvé en "; ESSAIS; " essais !"
 210 IF ESSAIS <= 3 THEN PRINT "Performance excellente !"
-220 IF ESSAIS <= 7 THEN PRINT "Performance correcte."
+220 IF ESSAIS > 3 AND ESSAIS <= 7 THEN PRINT "Performance correcte."
 230 IF ESSAIS > 7 THEN PRINT "À améliorer..."
 240 INPUT "Rejouer ? (O/N) : ", R\$
 250 IF R\$ = "O" THEN GOTO 20
@@ -2135,6 +2153,123 @@ List<Challenge> getAllChallenges() {
         '3 niveaux de difficulté',
         'Compteur d\'essais',
         'Messages de performance',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_10',
+      title: 'Afficher du texte',
+      durationMinutes: 5,
+      difficulty: 'facile',
+      description: 'Écrivez un programme BASIC qui affiche "Bonjour le monde!" à l\'écran.',
+      startingCode: '10 REM Votre code ici\n20 END',
+      solution: '10 PRINT "Bonjour le monde!"\n20 END',
+      hints: [
+        'Utilisez la commande PRINT pour afficher du texte.',
+      ],
+      requirements: [
+        'Le message exact',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_11',
+      title: 'Calcul simple',
+      durationMinutes: 5,
+      difficulty: 'facile',
+      description: 'Calculez et affichez le résultat de 15 + 27.',
+      startingCode: '10 REM Calculez 15 + 27\n20 END',
+      solution: '10 PRINT 15 + 27\n20 END',
+      hints: [
+        'Vous pouvez mettre un calcul directement dans PRINT.',
+      ],
+      requirements: [
+        'Le calcul est fait par le programme',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_12',
+      title: 'Variables simples',
+      durationMinutes: 5,
+      difficulty: 'facile',
+      description: 'Créez une variable A avec la valeur 10 et affichez-la.',
+      startingCode: '10 REM Créez la variable A\n20 REM Affichez A\n30 END',
+      solution: '10 LET A = 10\n20 PRINT A\n30 END',
+      hints: [
+        'Utilisez LET pour assigner une valeur à une variable.',
+      ],
+      requirements: [
+        'Une variable A',
+        'La valeur 10 affichée',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_13',
+      title: 'Boucle FOR simple',
+      durationMinutes: 10,
+      difficulty: 'moyen',
+      description: 'Affichez les nombres de 1 à 10 avec une boucle FOR.',
+      startingCode: '10 REM Boucle de 1 à 10\n20 REM Votre code ici\n30 END',
+      solution: '10 FOR I = 1 TO 10\n20 PRINT I\n30 NEXT I\n40 END',
+      hints: [
+        'Utilisez FOR...NEXT pour créer une boucle.',
+      ],
+      requirements: [
+        'Une boucle FOR',
+        'Les nombres de 1 à 10',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_14',
+      title: 'Condition IF',
+      durationMinutes: 10,
+      difficulty: 'moyen',
+      description: 'Demandez un nombre à l\'utilisateur. S\'il est positif, affichez "Positif", sinon affichez "Négatif ou nul".',
+      startingCode: '10 REM Demandez un nombre\n20 REM Vérifiez si positif\n30 END',
+      solution: '10 INPUT "Entrez un nombre: ";N\n20 IF N > 0 THEN PRINT "Positif"\n30 IF N <= 0 THEN PRINT "Négatif ou nul"\n40 END',
+      hints: [
+        'Utilisez INPUT pour la saisie et IF...THEN pour la condition.',
+      ],
+      requirements: [
+        'Utilise INPUT',
+        'Gère les deux cas',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_15',
+      title: 'Tableau',
+      durationMinutes: 10,
+      difficulty: 'moyen',
+      description: 'Créez un tableau de 5 éléments, remplissez-le de 10 à 50, puis affichez le 3ème élément.',
+      startingCode: '10 REM Déclarez un tableau\n20 REM Remplissez-le\n30 REM Affichez le 3ème\n40 END',
+      solution: '10 DIM T(5)\n20 FOR I = 1 TO 5\n30 LET T(I) = I * 10\n40 NEXT I\n50 PRINT T(3)\n60 END',
+      hints: [
+        'Utilisez DIM pour déclarer le tableau, puis une boucle pour le remplir.',
+      ],
+      requirements: [
+        'Un tableau de 5 éléments',
+        'Une boucle de remplissage',
+      ],
+    ),
+
+    Challenge(
+      id: 'ch_16',
+      title: 'Jeu de devinette',
+      durationMinutes: 30,
+      difficulty: 'difficile',
+      description: 'Créez un jeu où l\'ordinateur choisit un nombre aléatoire entre 1 et 100, et le joueur doit le deviner.',
+      startingCode: '10 REM Jeu de devinette\n20 REM Générez un nombre aléatoire\n30 REM Boucle de devinette\n40 END',
+      solution: '5 RANDOMIZE TIMER\n10 LET N = INT(RND * 100) + 1\n20 LET T = 0\n30 INPUT "Devinez (1-100): ";G\n40 LET T = T + 1\n50 IF G < N THEN PRINT "Trop petit!" : GOTO 30\n60 IF G > N THEN PRINT "Trop grand!" : GOTO 30\n70 PRINT "Bravo! Trouvé en " ; T ; " essais"\n80 END',
+      hints: [
+        'Utilisez RND pour le nombre aléatoire, GOTO pour la boucle, et INPUT pour la saisie.',
+      ],
+      requirements: [
+        'Un nombre aléatoire entre 1 et 100',
+        'Un compteur d\'essais',
       ],
     ),
   ];
@@ -2269,15 +2404,15 @@ List<BugHunterLevel> getBugHunterLevels() {
       id: 'bh_08',
       difficulty: 'difficile',
       title: 'Comparaison de chaîne et nombre',
-      buggyCode: '10 LET A = "25"\n20 LET B = 25\n30 IF A = B THEN PRINT "Égaux"\n40 END',
-      bugDescription: 'Le programme n\'affiche rien alors que A et B contiennent la même valeur.',
+      buggyCode: '10 LET A\$ = "25"\n20 LET B = 25\n30 IF A\$ = B THEN PRINT "Égaux"\n40 END',
+      bugDescription: 'Le programme s\'arrête avec l\'erreur « Type mismatch » à la ligne 30.',
       explanation: 'A est une chaîne ("25") et B est un nombre (25). En BASIC, un nombre et une chaîne ne sont jamais égaux même si leur contenu est le même.',
-      fixedCode: '10 LET A = "25"\n20 LET B = 25\n30 IF VAL(A) = B THEN PRINT "Égaux"\n40 END',
+      fixedCode: '10 LET A\$ = "25"\n20 LET B = 25\n30 IF VAL(A\$) = B THEN PRINT "Égaux"\n40 END',
       choices: [
-        'Utiliser VAL(A) pour convertir la chaîne en nombre',
-        'Supprimer les guillemets autour de 25',
-        'Utiliser STR\$ au lieu de VAL',
-        'Remplacer IF par WHEN',
+        'Utiliser VAL(A\$) pour convertir la chaîne en nombre',
+        'Ajouter des guillemets autour de B',
+        'Remplacer = par <>',
+        'Remplacer IF par WHILE',
       ],
       correctIndex: 0,
     ),
@@ -2302,16 +2437,16 @@ List<BugHunterLevel> getBugHunterLevels() {
     BugHunterLevel(
       id: 'bh_10',
       difficulty: 'difficile',
-      title: 'Perte de données lors du décalage',
+      title: 'Suppression dans un tableau',
       buggyCode: '10 DIM T(5)\n20 FOR I = 1 TO 5\n30 T(I) = I * 10\n40 NEXT I\n50 FOR I = 3 TO 5\n60 T(I) = T(I+1)\n70 NEXT I\n80 END',
-      bugDescription: 'On veut supprimer l\'élément 3 du tableau, mais T(5) est écrasé par une valeur inexistante.',
-      explanation: 'Quand on décale vers la gauche, il faut commencer par la fin pour ne pas écraser les données qu\'on a encore besoin.',
-      fixedCode: '10 DIM T(5)\n20 FOR I = 1 TO 5\n30 T(I) = I * 10\n40 NEXT I\n50 FOR I = 4 TO 5\n60 T(I-1) = T(I)\n70 NEXT I\n80 END',
+      bugDescription: 'On veut supprimer l\'élément 3 du tableau, mais le programme s\'arrête avec « Subscript out of range ».',
+      explanation: 'Quand I vaut 5, T(I+1) lit T(6), qui n\'existe pas. Pour décaler vers la gauche, la boucle doit s\'arrêter à l\'avant-dernier élément.',
+      fixedCode: '10 DIM T(5)\n20 FOR I = 1 TO 5\n30 T(I) = I * 10\n40 NEXT I\n50 FOR I = 3 TO 4\n60 T(I) = T(I+1)\n70 NEXT I\n80 END',
       choices: [
-        'Parcourir de la fin vers le début pour le décalage',
-        'Utiliser une variable temporaire',
-        'Ajouter un deuxième tableau',
-        'Utiliser SWAP pour échanger',
+        'Arrêter la boucle de décalage à 4 au lieu de 5',
+        'Commencer la boucle à 1',
+        'Utiliser WHILE au lieu de FOR',
+        'Utiliser STEP -1',
       ],
       correctIndex: 0,
     ),
@@ -2319,16 +2454,16 @@ List<BugHunterLevel> getBugHunterLevels() {
     BugHunterLevel(
       id: 'bh_11',
       difficulty: 'difficile',
-      title: 'Fuite de mémoire dans GOSUB',
-      buggyCode: '10 PRINT "Début"\n20 GOSUB 100\n30 GOSUB 100\n40 GOSUB 100\n50 END\n100 PRINT "Sous-routine"\n110 RETURN',
-      bugDescription: 'Le programme fonctionne mais le RETURN ne revient pas toujours à la bonne position.',
-      explanation: 'Chaque GOSUB doit avoir un RETURN correspondant dans le bon ordre. Ici, le programme imbrique correctement, mais si on oublie un RETURN, la pile se déséquilibre.',
-      fixedCode: '10 PRINT "Début"\n20 GOSUB 100\n30 GOSUB 110\n40 GOSUB 120\n50 END\n100 PRINT "Sous-routine 1"\n105 RETURN\n110 PRINT "Sous-routine 2"\n115 RETURN\n120 PRINT "Sous-routine 3"\n125 RETURN',
+      title: 'Sous-routine exécutée en trop',
+      buggyCode: '10 PRINT "Début"\n20 GOSUB 100\n30 PRINT "Fin"\n100 PRINT "Sous-routine"\n110 RETURN',
+      bugDescription: '« Sous-routine » s\'affiche deux fois, puis le programme s\'arrête avec « RETURN without GOSUB ».',
+      explanation: 'Rien n\'arrête le programme principal après la ligne 30 : il continue dans la sous-routine sans passer par GOSUB, et RETURN ne sait plus où revenir. Il faut un END avant les sous-routines.',
+      fixedCode: '10 PRINT "Début"\n20 GOSUB 100\n30 PRINT "Fin"\n40 END\n100 PRINT "Sous-routine"\n110 RETURN',
       choices: [
-        'Chaque GOSUB doit avoir son propre RETURN',
-        'Ajouter plus de RETURN',
+        'Ajouter 40 END avant la sous-routine',
+        'Supprimer la ligne 110 RETURN',
+        'Ajouter un deuxième RETURN',
         'Remplacer GOSUB par GOTO',
-        'Utiliser une boucle FOR',
       ],
       correctIndex: 0,
     ),
@@ -2336,9 +2471,9 @@ List<BugHunterLevel> getBugHunterLevels() {
     BugHunterLevel(
       id: 'bh_12',
       difficulty: 'expert',
-      title: 'Race condition dans un tableau',
+      title: 'Rotation d\'un tableau',
       buggyCode: '10 DIM T(10)\n20 FOR I = 1 TO 10\n30 T(I) = I\n40 NEXT I\n50 FOR I = 1 TO 9\n60 T(I) = T(I+1)\n70 NEXT I\n80 FOR I = 1 TO 10\n90 PRINT T(I);\n100 NEXT I\n110 END',
-      bugDescription: 'Le premier élément du tableau est perdu lors du décalage.',
+      bugDescription: 'On veut faire tourner le tableau d\'un cran vers la gauche, mais le 1 a disparu et le 10 apparaît deux fois.',
       explanation: 'Le décalage écrase T(1) avec T(2), puis T(2) avec T(3), etc. Le premier élément est perdu. Il faut sauvegarder le premier élément avant le décalage.',
       fixedCode: '10 DIM T(10)\n20 FOR I = 1 TO 10\n30 T(I) = I\n40 NEXT I\n50 FIRST = T(1)\n60 FOR I = 1 TO 9\n70 T(I) = T(I+1)\n80 NEXT I\n90 T(10) = FIRST\n100 FOR I = 1 TO 10\n110 PRINT T(I);\n120 NEXT I\n130 END',
       choices: [
@@ -2355,13 +2490,13 @@ List<BugHunterLevel> getBugHunterLevels() {
       difficulty: 'expert',
       title: 'Priorité des opérateurs',
       buggyCode: '10 LET A = 2\n20 LET B = 3\n30 LET C = 4\n40 LET R = A + B * C\n50 PRINT R\n60 END',
-      bugDescription: 'Le résultat est 14 au lieu de 20 (la somme de tous les nombres).',
+      bugDescription: 'On veut additionner A et B, puis multiplier par C. Le résultat attendu est 20, mais le programme affiche 14.',
       explanation: 'La multiplication est effectuée avant l\'addition selon la priorité. Pour forcer l\'addition en premier, il faut utiliser des parenthèses.',
       fixedCode: '10 LET A = 2\n20 LET B = 3\n30 LET C = 4\n40 LET R = (A + B) * C\n50 PRINT R\n60 END',
       choices: [
         'Ajouter des parenthèses : (A + B) * C',
-        'Changer l\'ordre des opérations',
-        'Utiliser une variable intermédiaire',
+        'Écrire B * C + A',
+        'Échanger les lignes 10 et 20',
         'Remplacer * par +',
       ],
       correctIndex: 0,
@@ -2370,16 +2505,16 @@ List<BugHunterLevel> getBugHunterLevels() {
     BugHunterLevel(
       id: 'bh_14',
       difficulty: 'expert',
-      title: 'Référence après RETURN',
-      buggyCode: '10 GOTO 100\n20 PRINT "Après GOSUB"\n30 END\n100 GOSUB 200\n110 GOTO 20\n200 PRINT "Sous-routine"\n210 RETURN',
-      bugDescription: 'Le programme affiche "Sous-routine" puis "Après GOSUB" mais ne boucle pas correctement.',
-      explanation: 'Après le RETURN du GOSUB, l\'exécution reprend à la ligne 110, puis va à 20. Le problème est que le GOTO à la ligne 110 est redondant avec le flux normal.',
-      fixedCode: '10 GOTO 100\n20 PRINT "Après GOSUB"\n30 END\n100 GOSUB 200\n110 GOTO 20\n200 PRINT "Sous-routine"\n210 RETURN',
+      title: 'GOSUB et GOTO confondus',
+      buggyCode: '10 GOTO 100\n20 PRINT "Suite du programme"\n30 END\n100 PRINT "Sous-routine"\n110 RETURN',
+      bugDescription: 'Le programme affiche « Sous-routine » puis s\'arrête avec « RETURN without GOSUB ».',
+      explanation: 'GOTO saute sans mémoriser d\'où il vient. Pour pouvoir revenir avec RETURN, il faut appeler la sous-routine avec GOSUB.',
+      fixedCode: '10 GOSUB 100\n20 PRINT "Suite du programme"\n30 END\n100 PRINT "Sous-routine"\n110 RETURN',
       choices: [
-        'Le code est en fait correct pour cette logique',
-        'Supprimer le GOTO à la ligne 110',
-        'Ajouter un END après RETURN',
-        'Changer GOTO en GOSUB',
+        'Remplacer GOTO par GOSUB à la ligne 10',
+        'Supprimer la ligne 30 END',
+        'Ajouter un deuxième RETURN',
+        'Remplacer RETURN par END',
       ],
       correctIndex: 0,
     ),
@@ -2389,7 +2524,7 @@ List<BugHunterLevel> getBugHunterLevels() {
       difficulty: 'expert',
       title: 'Index de tableau avec WHILE',
       buggyCode: '10 DIM T(5)\n20 I = 1\n30 WHILE I <= 5\n40 T(I) = I * 2\n50 WEND\n60 FOR I = 1 TO 5\n70 PRINT T(I)\n80 NEXT I\n90 END',
-      bugDescription: 'Le programme affiche 0 au lieu des valeurs attendues (2, 4, 6, 8, 10).',
+      bugDescription: 'Le programme devrait afficher 2, 4, 6, 8, 10, mais il reste bloqué sans rien afficher.',
       explanation: 'La boucle WHILE ne contient pas d\'incrémentation de I. I reste à 1 et la boucle est infinie. Il manque I = I + 1.',
       fixedCode: '10 DIM T(5)\n20 I = 1\n30 WHILE I <= 5\n40 T(I) = I * 2\n50 I = I + 1\n60 WEND\n70 FOR I = 1 TO 5\n80 PRINT T(I)\n90 NEXT I\n100 END',
       choices: [
@@ -2397,6 +2532,57 @@ List<BugHunterLevel> getBugHunterLevels() {
         'Remplacer WHILE par FOR',
         'Initialiser I = 0 au lieu de I = 1',
         'Ajouter END dans la boucle WHILE',
+      ],
+      correctIndex: 0,
+    ),
+
+    BugHunterLevel(
+      id: 'bh_16',
+      difficulty: 'facile',
+      title: 'Y a-t-il un bug ?',
+      buggyCode: '10 LET X = 5\n20 LET Y = 10\n30 PRINT X + Y',
+      bugDescription: 'Ce code est-il correct ?',
+      explanation: 'Ce code est correct : il affiche 15. END est recommandé, mais pas obligatoire à la fin du programme.',
+      fixedCode: '10 LET X = 5\n20 LET Y = 10\n30 PRINT X + Y',
+      choices: [
+        'Oui, ce code est correct',
+        'Non, LET ne s\'utilise pas ainsi',
+        'Non, PRINT ne peut pas afficher une expression',
+        'Non, il manque END',
+      ],
+      correctIndex: 0,
+    ),
+
+    BugHunterLevel(
+      id: 'bh_17',
+      difficulty: 'moyen',
+      title: 'Saisie et condition',
+      buggyCode: '10 INPUT "Entrez un nombre: ";N\n20 IF N > 10 THEN PRINT "Grand"\n30 END',
+      bugDescription: 'Ce code fonctionne-t-il ?',
+      explanation: 'Ce code est correct : il demande un nombre et affiche « Grand » s\'il est supérieur à 10.',
+      fixedCode: '10 INPUT "Entrez un nombre: ";N\n20 IF N > 10 THEN PRINT "Grand"\n30 END',
+      choices: [
+        'Oui, ce code est correct',
+        'Non, la syntaxe de IF est incorrecte',
+        'Non, INPUT ne peut pas avoir de message',
+        'Non, il manque GOTO',
+      ],
+      correctIndex: 0,
+    ),
+
+    BugHunterLevel(
+      id: 'bh_18',
+      difficulty: 'difficile',
+      title: 'Crochets ou parenthèses',
+      buggyCode: '10 DIM A(5)\n20 FOR I = 1 TO 5\n30 LET A[I] = I * 2\n40 NEXT I\n50 PRINT A[3]\n60 END',
+      bugDescription: 'Le programme est refusé avec une erreur de syntaxe.',
+      explanation: 'En BASIC, on accède aux éléments d\'un tableau avec des parenthèses : A(3) et non A[3].',
+      fixedCode: '10 DIM A(5)\n20 FOR I = 1 TO 5\n30 LET A(I) = I * 2\n40 NEXT I\n50 PRINT A(3)\n60 END',
+      choices: [
+        'Remplacer les crochets par des parenthèses',
+        'Supprimer DIM',
+        'Ajouter STEP 1 à la boucle',
+        'Remplacer PRINT par INPUT',
       ],
       correctIndex: 0,
     ),

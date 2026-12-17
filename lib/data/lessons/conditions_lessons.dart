@@ -65,8 +65,8 @@ List<Lesson> getConditionsLessons() {
           title: "Exemple pratique : vérifier un mot de passe",
           content:
               'PRINT "=== VÉRIFICATION DE MOT DE PASSE ==="\n'
-              'INPUT "Entrez le mot de passe : "; motdepasse\n'
-              'IF motdepasse = "secret123" THEN\n'
+              'INPUT "Entrez le mot de passe : "; motdepasse\$\n'
+              'IF motdepasse\$ = "secret123" THEN\n'
               '    PRINT "Accès autorisé !"\n'
               '    PRINT "Bienvenue dans le système."\n'
               'ELSE\n'
@@ -140,7 +140,7 @@ List<Lesson> getConditionsLessons() {
               'IF age < 0 THEN\n'
               '    PRINT "Erreur : âge invalide !"\n'
               'ELSEIF age < 13 THEN\n'
-              '    CATégorie : Enfant"\n'
+              '    PRINT "Catégorie : Enfant"\n'
               'ELSEIF age < 18 THEN\n'
               '    PRINT "Catégorie : Adolescent"\n'
               'ELSEIF age < 65 THEN\n'
@@ -384,7 +384,7 @@ List<Lesson> getConditionsLessons() {
               "Syntaxe :\n"
               "IF condition1 OR condition2 THEN\n\n"
               "Exemples :\n"
-              "IF jour = \"samedi\" OR jour = \"dimanche\" THEN\n"
+              "IF jour\$ = \"samedi\" OR jour\$ = \"dimanche\" THEN\n"
               '    PRINT "C\'est le week-end !"\n'
               "END IF\n\n"
               "IF note < 8 OR absences > 5 THEN\n"
@@ -403,11 +403,11 @@ List<Lesson> getConditionsLessons() {
               "END IF\n\n"
               "C'est la même chose que : IF age >= 18 THEN\n\n"
               "NOT est utile pour simplifier les tests négatifs :\n"
-              "IF NOT (motdepasse = \"admin\") THEN\n"
+              "IF NOT (motdepasse\$ = \"admin\") THEN\n"
               '    PRINT "Mot de passe incorrect"\n'
               "END IF\n\n"
               "Plutôt que :\n"
-              "IF motdepasse <> \"admin\" THEN\n"
+              "IF motdepasse\$ <> \"admin\" THEN\n"
               '    PRINT "Mot de passe incorrect"\n'
               "END IF\n\n"
               "Les deux font la même chose. Choisissez la forme la plus lisible.",

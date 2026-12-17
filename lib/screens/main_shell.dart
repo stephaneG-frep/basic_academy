@@ -10,6 +10,15 @@ import 'more/more_screen.dart';
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
+  /// Positions des onglets, pour [openTab].
+  static const int lessonsTab = 1;
+  static const int practiceTab = 2;
+  static const int projectsTab = 3;
+
+  /// Affiche un onglet depuis n'importe quel écran de premier niveau.
+  static void openTab(BuildContext context, int index) =>
+      context.findAncestorStateOfType<_MainShellState>()?._openTab(index);
+
   @override
   State<MainShell> createState() => _MainShellState();
 }
@@ -25,6 +34,8 @@ class _MainShellState extends State<MainShell> {
     MoreScreen(),
   ];
 
+  void _openTab(int index) => setState(() => _currentIndex = index);
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -37,7 +48,7 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) => setState(() => _currentIndex = index),
+        onDestinationSelected: _openTab,
         backgroundColor: isRetro ? const Color(0xFF0A0A0A) : cs.surface,
         indicatorColor: isRetro
             ? const Color(0xFF33FF33).withValues(alpha: 0.2)

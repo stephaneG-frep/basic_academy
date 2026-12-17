@@ -23,15 +23,15 @@ List<Lesson> getTextLessons() {
               "et caractères spéciaux. « 123 » entre guillemets est du texte, pas un nombre.\n\n"
               "On peut concaténer (joindre) des chaînes avec & ou + :\n"
               'nom_complet\$ = prenom\$ + " " + nom\$\n'
-              'PRINT nom_complet\$  → "Alice Dupont"',
+              'PRINT nom_complet\$  \' affiche "Alice Dupont"',
         ),
         LessonSection(
           title: "La longueur d'une chaîne : LEN",
           content:
               "LEN retourne le nombre de caractères dans une chaîne :\n\n"
-              'PRINT LEN("Bonjour")     → 7\n'
-              'PRINT LEN("")            → 0\n'
-              'PRINT LEN("ABC 123")     → 7 (l\'espace compte)\n\n'
+              'PRINT LEN("Bonjour")     \' affiche 7\n'
+              'PRINT LEN("")            \' affiche 0\n'
+              'PRINT LEN("ABC 123")     \' affiche 7 (l\'espace compte)\n\n'
               "Exemple pratique :\n"
               'INPUT "Entrez un mot : "; mot\$\n'
               'longueur = LEN(mot\$)\n'
@@ -46,11 +46,11 @@ List<Lesson> getTextLessons() {
           content:
               "Ces fonctions extraient une partie d'une chaîne :\n\n"
               "LEFT\$(texte\$, n) : les n premiers caractères.\n"
-              'PRINT LEFT\$("Bonjour", 4)  → "Bonj"\n\n'
+              'PRINT LEFT\$("Bonjour", 4)  \' affiche "Bonj"\n\n'
               "RIGHT\$(texte\$, n) : les n derniers caractères.\n"
-              'PRINT RIGHT\$("Bonjour", 3)  → "our"\n\n'
+              'PRINT RIGHT\$("Bonjour", 3)  \' affiche "our"\n\n'
               "MID\$(texte\$, position, longueur) : extraire au milieu.\n"
-              'PRINT MID\$("Bonjour", 2, 3)  → "onj"\n'
+              'PRINT MID\$("Bonjour", 2, 3)  \' affiche "onj"\n'
               "(commence à la position 2, prend 3 caractères)\n\n"
               "Exemple : extraire les initiales.\n"
               'INPUT "Prénom : "; prenom\$\n'
@@ -64,8 +64,8 @@ List<Lesson> getTextLessons() {
               "INSTR cherche la position d'une sous-chaîne dans une chaîne :\n\n"
               "INSTR(texte\$, recherche\$) → position de la première occurrence.\n"
               "Si non trouvé, retourne 0.\n\n"
-              'PRINT INSTR("Bonjour le monde", "monde")  → 9\n'
-              'PRINT INSTR("Bonjour", "xyz")  → 0\n\n'
+              'PRINT INSTR("Bonjour le monde", "monde")  \' affiche 12\n'
+              'PRINT INSTR("Bonjour", "xyz")  \' affiche 0\n\n'
               "Exemple : vérifier si un email contient @ :\n"
               'INPUT "Entrez votre email : "; email\$\n'
               'IF INSTR(email\$, "@") > 0 THEN\n'
@@ -75,19 +75,23 @@ List<Lesson> getTextLessons() {
               "END IF\n\n"
               "INSTR est aussi utile pour extraire des données structurées :\n"
               'texte\$ = "Nom: Dupont"\n'
-              'pos = INSTR(texte\$, ":")\n'
-              'nom\$ = MID\$(texte\$, pos + 2)',
+              'position = INSTR(texte\$, ":")\n'
+              'nom\$ = MID\$(texte\$, position + 2)',
         ),
         LessonSection(
-          title: "Modifier du texte : UCASE\$, LCASE\$, REPLACE\$",
+          title: "Modifier du texte : UCASE\$, LCASE\$ et remplacement",
           content:
               "UCASE\$ met tout en majuscules :\n"
-              'PRINT UCASE\$("bonjour")  → "BONJOUR"\n\n'
+              'PRINT UCASE\$("bonjour")  \' affiche "BONJOUR"\n\n'
               "LCASE\$ met tout en minuscules :\n"
-              'PRINT LCASE\$("BONJOUR")  → "bonjour"\n\n'
-              "REPLACE\$ remplace une sous-chaîne par une autre :\n"
-              'PRINT REPLACE\$("Bonjour le monde", "monde", "terre")\n'
-              '→ "Bonjour la terre"\n\n'
+              'PRINT LCASE\$("BONJOUR")  \' affiche "bonjour"\n\n'
+              "Pour remplacer une partie du texte, il n'y a pas de fonction toute faite : "
+              "on combine INSTR, LEFT\$ et MID\$ :\n"
+              'phrase\$ = "Bonjour le monde"\n'
+              'position = INSTR(phrase\$, "monde")\n'
+              'phrase\$ = LEFT\$(phrase\$, position - 1) + "village" + MID\$(phrase\$, position + LEN("monde"))\n'
+              'PRINT phrase\$\n'
+              '→ "Bonjour le village"\n\n'
               "Exemple : normaliser une saisie :\n"
               'INPUT "Réponse (oui/non) : "; reponse\$\n'
               'reponse\$ = UCASE\$(reponse\$)\n'
@@ -110,7 +114,7 @@ List<Lesson> getTextLessons() {
               '   LEFT\$ commence au début, MID\$ commence à la position 1.\n'
               '   MID\$("Bonjour", 1, 3) → "Bon"\n\n'
               "3. Oublier \$ pour les fonctions de chaînes :\n"
-              '   LEN au lieu de LEN\$ → erreur dans certaines versions.\n'
+              '   Écrire LEN\$ au lieu de LEN → erreur : LEN renvoie un nombre, pas du texte.\n'
               '   Vérifiez la syntaxe de votre version de BASIC.\n\n'
               "4. Chaîne vide vs espace :\n"
               '   "" est une chaîne vide (0 caractères).\n'
@@ -136,10 +140,10 @@ List<Lesson> getTextLessons() {
           title: "Convertir du texte en nombre : VAL",
           content:
               "VAL convertit une chaîne de caractères en nombre :\n\n"
-              'PRINT VAL("123")      → 123 (nombre)\n'
-              'PRINT VAL("3.14")     → 3.14\n'
-              'PRINT VAL("12abc")    → 12 (ignore les lettres après)\n'
-              'PRINT VAL("abc")      → 0 (pas de chiffre au début)\n\n'
+              'PRINT VAL("123")      \' affiche 123 (nombre)\n'
+              'PRINT VAL("3.14")     \' affiche 3.14\n'
+              'PRINT VAL("12abc")    \' affiche 12 (ignore les lettres après)\n'
+              'PRINT VAL("abc")      \' affiche 0 (pas de chiffre au début)\n\n'
               "Exemple :\n"
               'INPUT "Entrez un nombre : "; saisie\$\n'
               'nombre = VAL(saisie\$)\n'
@@ -150,9 +154,9 @@ List<Lesson> getTextLessons() {
           title: "Convertir un nombre en texte : STR\$",
           content:
               "STR\$ convertit un nombre en chaîne de caractères :\n\n"
-              'PRINT STR\$(123)      → "123"\n'
-              'PRINT STR\$(-45.6)    → "-45.6"\n'
-              'PRINT STR\$(0)        → "0"\n\n'
+              'PRINT STR\$(123)      \' affiche " 123" (espace réservé au signe)\n'
+              'PRINT STR\$(-45.6)    \' affiche "-45.6"\n'
+              'PRINT STR\$(0)        \' affiche " 0"\n\n'
               "Exemple :\n"
               "score = 85\n"
               'message\$ = "Votre score est de " + STR\$(score) + " points"\n'
@@ -175,7 +179,7 @@ List<Lesson> getTextLessons() {
               "Exemple : arrondir à 2 décimales :\n"
               "x = 3.14159\n"
               "arrondi = INT(x * 100 + 0.5) / 100\n"
-              'PRINT arrondi  → 3.14\n\n'
+              'PRINT arrondi  \' affiche 3.14\n\n'
               "Attention : INT n'est PAS un arrondi. C'est une troncation vers le bas.",
         ),
         LessonSection(
@@ -183,11 +187,11 @@ List<Lesson> getTextLessons() {
           content:
               "CHR\$(code) retourne le caractère correspondant au code ASCII.\n"
               "ASC(caractère\$) retourne le code ASCII d'un caractère.\n\n"
-              'PRINT CHR\$(65)   → "A"\n'
-              'PRINT CHR\$(97)   → "a"\n'
+              'PRINT CHR\$(65)   \' affiche "A"\n'
+              'PRINT CHR\$(97)   \' affiche "a"\n'
               'PRINT CHR\$(10)   → retour à la ligne\n'
-              'PRINT ASC("A")   → 65\n'
-              'PRINT ASC("a")   → 97\n\n'
+              'PRINT ASC("A")   \' affiche 65\n'
+              'PRINT ASC("a")   \' affiche 97\n\n'
               "Exemple : vérifier si c'est une lettre majuscule :\n"
               'INPUT "Caractère : "; c\$\n'
               'code = ASC(c\$)\n'

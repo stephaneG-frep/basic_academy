@@ -1,70 +1,37 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 
+/// Favoris, stockés avec un préfixe par type : `lesson:1-0`, `doc:PRINT`.
 class FavoritesProvider extends ChangeNotifier {
-  final Set<String> _favorites = {};
-  final Set<String> _favoritedLessons = {};
-  final Set<String> _favoritedDocs = {};
+  static const _lessonPrefix = 'lesson:';
+  static const _docPrefix = 'doc:';
 
-  Set<String> get favorites => _favorites;
-  Set<String> get favoritedLessons => _favoritedLessons;
-  Set<String> get favoritedDocs => _favoritedDocs;
+  final Set<String> _favorites = {};
+
+  List<String> get favoritedLessons => _withPrefix(_lessonPrefix);
+  List<String> get favoritedDocs => _withPrefix(_docPrefix);
+
+  List<String> _withPrefix(String prefix) => _favorites
+      .where((id) => id.startsWith(prefix))
+      .map((id) => id.substring(prefix.length))
+      .toList();
 
   void loadFavorites() {
-    final data = StorageService.getFavorites();
-    _favorites.addAll(data);
-    // Split by type prefix
-    for (final id in data) {
-      if (id.startsWith('lesson:')) _favoritedLessons.add(id.substring(7));
-      if (id.startsWith('doc:')) _favoritedDocs.add(id.substring(4));
-    }
+    _favorites
+      ..clear()
+      ..addAll(StorageService.getFavorites());
     notifyListeners();
   }
 
-  bool isFavorite(String id) => _favorites.contains(id);
-  bool isLessonFavorited(String id) => _favorites.contains(id);
-  bool isExerciseFavorited(String id) => _favorites.contains(id);
-  bool isProjectFavorited(String id) => _favorites.contains(id);
-  bool isCommandFavorited(String id) => _favorites.contains(id);
-  bool isDocFavorited(String id) => _favorites.contains(id);
+  bool isLessonFavorited(String id) => _favorites.contains('$_lessonPrefix$id');
+  bool isDocFavorited(String name) => _favorites.contains('$_docPrefix$name');
 
-  Future<void> toggleFavorite(String id) async {
-    if (_favorites.contains(id)) {
-      _favorites.remove(id);
-    } else {
-      _favorites.add(id);
-    }
-    await StorageService.setFavorites(_favorites.toList());
+  Future<void> toggleLessonFavorite(String id) => _toggle('$_lessonPrefix$id');
+  Future<void> toggleDocFavorite(String name) => _toggle('$_docPrefix$name');
+
+  Future<void> _toggle(String key) async {
+    if (!_favorites.remove(key)) _favorites.add(key);
     notifyListeners();
-  }
-
-  Future<void> toggleLessonFavorite(String id) async {
-    final prefixedId = 'lesson:$id';
-    if (_favorites.contains(prefixedId)) {
-      _favorites.remove(prefixedId);
-      _favoritedLessons.remove(id);
-    } else {
-      _favorites.add(prefixedId);
-      _favoritedLessons.add(id);
-    }
     await StorageService.setFavorites(_favorites.toList());
-    notifyListeners();
-  }
-
-  Future<void> toggleExerciseFavorited(String id) => toggleFavorite(id);
-  Future<void> toggleProjectFavorited(String id) => toggleFavorite(id);
-  Future<void> toggleCommandFavorited(String id) => toggleFavorite(id);
-
-  Future<void> toggleDocFavorite(String id) async {
-    final prefixedId = 'doc:$id';
-    if (_favorites.contains(prefixedId)) {
-      _favorites.remove(prefixedId);
-      _favoritedDocs.remove(id);
-    } else {
-      _favorites.add(prefixedId);
-      _favoritedDocs.add(id);
-    }
-    await StorageService.setFavorites(_favorites.toList());
-    notifyListeners();
   }
 }

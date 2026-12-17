@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../data/lessons/lessons_data.dart';
-import '../../models/lesson.dart';
 import 'lesson_content_screen.dart';
 
 class LessonDetailScreen extends StatelessWidget {

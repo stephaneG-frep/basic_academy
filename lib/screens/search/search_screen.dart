@@ -6,6 +6,11 @@ import '../../data/exercises/exercises_data.dart';
 import '../../data/projects/projects_data.dart';
 import '../../data/documentation/documentation_data.dart';
 import '../../data/glossary/glossary_data.dart';
+import '../lessons/lesson_content_screen.dart';
+import '../more/documentation_screen.dart';
+import '../more/glossary_screen.dart';
+import '../practice/exercise_screen.dart';
+import '../projects/project_detail_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -30,7 +35,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
-    final results = _query.length >= 2 ? _searchAll() : <String, List<dynamic>>{};
+    final results = _query.trim().length >= 2 ? _searchAll() : <String, List<_SearchResult>>{};
 
     return Scaffold(
       appBar: AppBar(
@@ -66,7 +71,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
         ],
       ),
-      body: _query.length < 2
+      body: _query.trim().length < 2
           ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -80,7 +85,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Tapez au moins 2 caracteres',
+                    'Tapez au moins 2 caractères',
                     style: TextStyle(
                       color: isRetro
                           ? const Color(0xFF33FF33).withValues(alpha: 0.4)
@@ -93,7 +98,7 @@ class _SearchScreenState extends State<SearchScreen> {
           : results.isEmpty
               ? Center(
                   child: Text(
-                    'Aucun resultat pour "$_query"',
+                    'Aucun résultat pour "$_query"',
                     style: TextStyle(
                       color: isRetro
                           ? const Color(0xFF33FF33).withValues(alpha: 0.5)
@@ -124,6 +129,10 @@ class _SearchScreenState extends State<SearchScreen> {
                               color:
                                   isRetro ? const Color(0xFF111111) : null,
                               child: ListTile(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => item.screen),
+                                ),
                                 leading: Icon(
                                   _getIconForCategory(entry.key),
                                   color: isRetro
@@ -132,7 +141,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   size: 20,
                                 ),
                                 title: Text(
-                                  _getTitleForItem(item),
+                                  item.title,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: isRetro
@@ -141,7 +150,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   ),
                                 ),
                                 subtitle: Text(
-                                  _getSubtitleForItem(item),
+                                  item.subtitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -161,52 +170,45 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Map<String, List<dynamic>> _searchAll() {
-    final q = _query.toLowerCase();
-    final results = <String, List<dynamic>>{};
+  Map<String, List<_SearchResult>> _searchAll() {
+    final q = _query.trim().toLowerCase();
+    bool matches(List<String> fields) =>
+        fields.any((f) => f.toLowerCase().contains(q));
 
-    // Search lessons
-    final lessons = LessonsData.levels
-        .expand((l) => l.lessons)
-        .where((l) =>
-            l.title.toLowerCase().contains(q) ||
-            l.subtitle.toLowerCase().contains(q))
-        .toList();
-    if (lessons.isNotEmpty) results['Cours'] = lessons;
-
-    // Search exercises
-    final exercises = ExercisesData.all
-        .where((e) => e.question.toLowerCase().contains(q))
-        .toList();
-    if (exercises.isNotEmpty) results['Exercices'] = exercises;
-
-    // Search projects
-    final mini = ProjectsData.miniProjects
-        .where((p) => p.title.toLowerCase().contains(q))
-        .toList();
-    final grand = ProjectsData.grandProjects
-        .where((p) => p.title.toLowerCase().contains(q))
-        .toList();
-    final projects = [...mini, ...grand];
-    if (projects.isNotEmpty) results['Projets'] = projects;
-
-    // Search documentation
-    final docs = DocumentationData.commands
-        .where((c) =>
-            c.name.toLowerCase().contains(q) ||
-            c.definition.toLowerCase().contains(q))
-        .toList();
-    if (docs.isNotEmpty) results['Documentation'] = docs;
-
-    // Search glossary
-    final terms = GlossaryData.terms
-        .where((t) =>
-            t.term.toLowerCase().contains(q) ||
-            t.definition.toLowerCase().contains(q))
-        .toList();
-    if (terms.isNotEmpty) results['Glossaire'] = terms;
-
-    return results;
+    final results = <String, List<_SearchResult>>{
+      'Cours': [
+        for (final key in LessonsData.allKeys)
+          if (LessonsData.byKey(key) case final lesson?
+              when matches([lesson.title, lesson.subtitle, ...lesson.tags]))
+            _SearchResult(lesson.title, lesson.subtitle,
+                LessonContentScreen(lessonId: key, lesson: lesson)),
+      ],
+      'Exercices': [
+        for (final e in ExercisesData.all)
+          if (matches([e.title, e.question]))
+            _SearchResult(
+                e.title, e.question, ExerciseScreen(initialExerciseId: e.id)),
+      ],
+      'Projets': [
+        for (final p in getAllProjects())
+          if (matches([p.title, p.description]))
+            _SearchResult(
+                p.title, p.description, ProjectDetailScreen(projectId: p.id)),
+      ],
+      'Documentation': [
+        for (final c in DocumentationData.commands)
+          if (matches([c.name, c.definition]))
+            _SearchResult(
+                c.name, c.definition, DocumentationScreen(initialQuery: c.name)),
+      ],
+      'Glossaire': [
+        for (final t in GlossaryData.terms)
+          if (matches([t.term, t.definition]))
+            _SearchResult(
+                t.term, t.definition, GlossaryScreen(initialQuery: t.term)),
+      ],
+    };
+    return results..removeWhere((_, items) => items.isEmpty);
   }
 
   IconData _getIconForCategory(String category) {
@@ -225,19 +227,12 @@ class _SearchScreenState extends State<SearchScreen> {
         return Icons.search;
     }
   }
+}
 
-  String _getTitleForItem(dynamic item) {
-    if (item.title != null) return item.title;
-    if (item.question != null) return item.question;
-    if (item.name != null) return item.name;
-    if (item.term != null) return item.term;
-    return '';
-  }
+class _SearchResult {
+  final String title;
+  final String subtitle;
+  final Widget screen;
 
-  String _getSubtitleForItem(dynamic item) {
-    if (item.subtitle != null) return item.subtitle;
-    if (item.definition != null) return item.definition;
-    if (item.difficulty != null) return item.difficulty;
-    return '';
-  }
+  const _SearchResult(this.title, this.subtitle, this.screen);
 }

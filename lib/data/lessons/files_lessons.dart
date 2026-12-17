@@ -105,7 +105,7 @@ List<Lesson> getFilesLessons() {
               '    INPUT "Matière : "; matiere\$\n'
               '    INPUT "Note : "; note\n'
               '    OPEN "notes.txt" FOR APPEND AS #1\n'
-              '    PRINT #1, materie\$; ";"; note\n'
+              '    WRITE #1, matiere\$, note\n'
               "    CLOSE #1\n"
               '    PRINT "Note enregistrée !"\n'
               'ELSEIF choix = 2 THEN\n'

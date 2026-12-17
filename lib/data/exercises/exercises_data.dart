@@ -1,11 +1,7 @@
 import '../../models/exercise.dart';
 
 class ExercisesData {
-  static List<Exercise> get all => getAllExercises();
-  static List<Exercise> getByCategory(String category) {
-    if (category == 'all') return getAllExercises();
-    return getAllExercises().where((e) => e.type == category).toList();
-  }
+  static final List<Exercise> all = getAllExercises();
   static List<Exercise> getByLevel(int level) => getExercisesByLevel(level);
 }
 
@@ -63,6 +59,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'facile',
       level: 1,
       question: 'En BASIC, PRINT "A" et PRINT "a" produisent le même résultat.',
+      options: ['Vrai', 'Faux'],
       correctIndex: 1,
       explanation:
           'Les majuscules et minuscules sont différentes. "A" n\'est pas la même chose que "a". BASIC est sensible à la casse pour les chaînes de caractères.',
@@ -73,15 +70,17 @@ List<Exercise> getAllExercises() {
       type: 'order_lines',
       difficulty: 'facile',
       level: 1,
-      question: 'Remettez ces lignes dans l\'ordre correct pour afficher "Salut" puis "Au revoir" :',
+      question: 'Dans quel ordre faut-il exécuter ces lignes pour afficher "Salut" puis "Au revoir" ?',
+      codeSnippet: 'A :  END\nB :  PRINT "Salut"\nC :  PRINT "Au revoir"',
       options: [
-        '10 PRINT "Salut"',
-        '20 PRINT "Au revoir"',
-        '30 END',
+        'B, puis C, puis A',
+        'A, puis B, puis C',
+        'C, puis B, puis A',
+        'B, puis A, puis C',
       ],
       correctIndex: 0,
       explanation:
-          'Les lignes s\'exécutent dans l\'ordre numérique croissant. On commence par afficher "Salut", puis "Au revoir", et on termine par END.',
+          'Les lignes s\'exécutent l\'une après l\'autre. On commence par afficher "Salut", puis "Au revoir", et on termine par END.',
     ),
 
     // ===== NIVEAU 2 - Variables et calculs =====
@@ -123,6 +122,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'moyen',
       level: 2,
       question: 'Dans l\'expression 2 + 3 * 4, BASIC calcule d\'abord 2 + 3.',
+      options: ['Vrai', 'Faux'],
       correctIndex: 1,
       explanation:
           'BASIC suit les règles de priorité mathématique : la multiplication est effectuée avant l\'addition. Donc 3 * 4 = 12, puis 2 + 12 = 14.',
@@ -134,7 +134,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'moyen',
       level: 2,
       question: 'Ce programme contient une erreur. Laquelle ?',
-      codeSnippet: '10 LET X = "Bonjour"\n20 PRINT X + 5\n30 END',
+      codeSnippet: '10 LET X\$ = "Bonjour"\n20 PRINT X\$ + 5\n30 END',
       options: [
         'Il manque END',
         'On ne peut pas additionner une chaîne et un nombre',
@@ -154,10 +154,10 @@ List<Exercise> getAllExercises() {
       level: 2,
       question: 'Que sera affiché par ce programme ?',
       codeSnippet: '10 LET A = 10\n20 LET B = 3\n30 LET C = A / B\n40 PRINT C\n50 END',
-      options: ['3', '3.33', '3.333...', '3,33'],
-      correctIndex: 1,
+      options: ['3', '3.33', '3.333333', '3,33'],
+      correctIndex: 2,
       explanation:
-          'La division 10 / 3 donne 3.333... BASIC affiche généralement le résultat avec un nombre limité de décimales.',
+          'La division 10 / 3 donne 3.333333 : en simple précision, BASIC affiche environ 7 chiffres, avec un point et non une virgule.',
     ),
 
     // ===== NIVEAU 3 - Structures conditionnelles =====
@@ -186,7 +186,7 @@ List<Exercise> getAllExercises() {
       level: 3,
       question: 'Complétez pour tester si un nombre est pair :',
       codeSnippet: '10 LET N = 7\n20 IF N _____ 2 = 0 THEN PRINT "Pair"\n30 END',
-      options: ['+', '-', '*', '/'],
+      options: ['+', '/', '*', 'MOD'],
       correctIndex: 3,
       explanation:
           'L\'opérateur MOD (modulo) donne le reste de la division. On utilise N MOD 2 pour tester la parité. Si le reste est 0, le nombre est pair.',
@@ -218,6 +218,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'moyen',
       level: 3,
       question: 'L\'expression "A" > "B" est vraie en BASIC.',
+      options: ['Vrai', 'Faux'],
       correctIndex: 1,
       explanation:
           'En BASIC, les comparaisons de chaînes se font alphabétiquement. "A" vient avant "B", donc "A" > "B" est faux.',
@@ -238,7 +239,7 @@ List<Exercise> getAllExercises() {
       ],
       correctIndex: 1,
       explanation:
-          'AGE contient un nombre (20) mais on le compare avec une chaîne de caractères ("20"). En BASIC, un nombre et une chaîne sont des types différents et ne sont pas égaux.',
+          'AGE contient un nombre (20) mais on le compare avec une chaîne de caractères ("20"). En BASIC, comparer deux types différents provoque l\'erreur « Type mismatch ».',
       correction: '20 IF AGE = 20 THEN PRINT "Majeur"',
     ),
 
@@ -293,6 +294,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'moyen',
       level: 4,
       question: 'Ce programme crée une boucle infinie :\n10 WHILE 1 = 1\n20 PRINT "Boucle"\n30 WEND',
+      options: ['Vrai', 'Faux'],
       correctIndex: 0,
       explanation:
           'La condition 1 = 1 est toujours vraie. Sans modification de la variable de contrôle, la boucle ne s\'arrête jamais.',
@@ -313,7 +315,7 @@ List<Exercise> getAllExercises() {
       ],
       correctIndex: 1,
       explanation:
-          'Chaque boucle FOR doit être fermée par un NEXT correspondant. Sans NEXT, le programme traite FOR comme une simple instruction et continue.',
+          'Chaque boucle FOR doit être fermée par un NEXT correspondant. Sans NEXT, BASIC signale l\'erreur « FOR without NEXT ».',
     ),
 
     // ===== NIVEAU 5 - Tableaux =====
@@ -367,6 +369,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'moyen',
       level: 5,
       question: 'En BASIC avec DIM T(5), T(0) est un accès valide.',
+      options: ['Vrai', 'Faux'],
       correctIndex: 0,
       explanation:
           'En BASIC, les tableaux déclarés avec DIM T(5) ont généralement des indices de 0 à 5 (6 éléments au total). T(0) est donc valide.',
@@ -497,12 +500,12 @@ List<Exercise> getAllExercises() {
       type: 'complete_code',
       difficulty: 'moyen',
       level: 7,
-      question: 'Complétez pour extraire "ljour" de "Bonjour" (à partir de la position 4) :',
+      question: 'Complétez pour extraire "jour" de "Bonjour" (à partir de la position 4) :',
       codeSnippet: 'PRINT MID\$("Bonjour", 4, _____)',
       options: ['3', '4', '5', '6'],
-      correctIndex: 2,
+      correctIndex: 1,
       explanation:
-          'MID\$(chaine, position, longueur) extrait une sous-chaîne. À partir de la position 4 ("l"), on veut 5 caractères : "ljour".',
+          'MID\$(chaine, position, longueur) extrait une sous-chaîne. À partir de la position 4 ("j"), on veut 4 caractères : "jour".',
     ),
     Exercise(
       id: 'ex_7_4',
@@ -530,13 +533,13 @@ List<Exercise> getAllExercises() {
       question: 'Que retourne STR\$(456) ?',
       options: [
         'Le nombre 456',
-        'La chaîne "456"',
+        'La chaîne " 456", avec un espace devant',
         '"4+5+6"',
         'Erreur',
       ],
       correctIndex: 1,
       explanation:
-          'STR\$ convertit un nombre en chaîne de caractères. STR\$(456) retourne la chaîne "456".',
+          'STR\$ convertit un nombre en chaîne de caractères. STR\$(456) retourne " 456" : l\'espace est la place réservée au signe. Utilisez LTRIM\$ pour l\'enlever.',
     ),
 
     // ===== NIVEAU 8 - Fichiers =====
@@ -548,14 +551,14 @@ List<Exercise> getAllExercises() {
       level: 8,
       question: 'Comment ouvrir un fichier nommé "donnees.txt" en écriture ?',
       options: [
-        'OPEN "donnees.txt" FOR OUTPUT',
+        'OPEN "donnees.txt" FOR OUTPUT AS #1',
         'FILE OPEN "donnees.txt"',
         'WRITE "donnees.txt"',
         'CREATE "donnees.txt"',
       ],
       correctIndex: 0,
       explanation:
-          'En BASIC, on utilise l\'instruction OPEN avec le mot-clé FOR OUTPUT pour ouvrir un fichier en mode écriture.',
+          'En BASIC, on utilise l\'instruction OPEN avec le mot-clé FOR OUTPUT pour ouvrir un fichier en mode écriture, et AS #1 pour lui donner un numéro.',
     ),
     Exercise(
       id: 'ex_8_2',
@@ -577,6 +580,7 @@ List<Exercise> getAllExercises() {
       difficulty: 'difficile',
       level: 8,
       question: 'Il est important de fermer un fichier après l\'avoir utilisé.',
+      options: ['Vrai', 'Faux'],
       correctIndex: 0,
       explanation:
           'Fermer un fichier avec CLOSE libère les ressources système et s\'assure que toutes les données sont correctement écrites sur le disque.',
@@ -724,15 +728,15 @@ List<Exercise> getAllExercises() {
       type: 'predict',
       difficulty: 'difficile',
       level: 10,
-      question: 'Que fait ce programme ?',
+      question: 'Qu\'affiche ce programme ?',
       codeSnippet:
-          '10 DEF FN FIB(N)\n20 IF N <= 1 THEN FN FIB = N\n30 IF N > 1 THEN FN FIB = FN FIB(N-1) + FN FIB(N-2)\n40 PRINT FN FIB(5)',
+          'FUNCTION Fib(N)\n    IF N <= 1 THEN\n        Fib = N\n    ELSE\n        Fib = Fib(N - 1) + Fib(N - 2)\n    END IF\nEND FUNCTION\n\nPRINT Fib(5)',
       options: [
         '5', '8', '13', 'Erreur',
       ],
-      correctIndex: 1,
+      correctIndex: 0,
       explanation:
-          'C\'est la suite de Fibonacci : FIB(5) = FIB(4) + FIB(3) = ... = 5. La récursion calcule chaque terme.',
+          'C\'est la suite de Fibonacci : Fib(5) = Fib(4) + Fib(3) = 3 + 2 = 5. La récursion calcule chaque terme.',
     ),
     Exercise(
       id: 'ex_10_4',
@@ -761,13 +765,13 @@ List<Exercise> getAllExercises() {
       codeSnippet: '10 FOR I = 1 TO 1000\n20 LET T = 0\n30 FOR J = 1 TO 1000\n40 LET T = T + 1\n50 NEXT J\n60 PRINT T\n70 NEXT I',
       options: [
         'PRINT est lent',
-        'On initialise T à 0 à chaque itération de I, ce qui est inutile car T est toujours 1000',
+        'La boucle interne refait 1000 fois le même calcul : T vaut toujours 1000',
         'Les boucles sont correctes',
         'Il manque des variables',
       ],
       correctIndex: 1,
       explanation:
-          'La boucle interne calcule toujours T = 1000. On pourrait simplement écrire PRINT 1000 sans boucle interne.',
+          'La boucle interne calcule toujours T = 1000. Il suffit de calculer T une seule fois, avant la boucle I.',
     ),
   ];
 }

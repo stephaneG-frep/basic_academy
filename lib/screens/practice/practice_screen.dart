@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
-import '../../core/constants/app_constants.dart';
+import '../../core/routes/app_routes.dart';
+import '../../data/projects/projects_data.dart';
 import 'exercise_screen.dart';
 import 'bug_hunter_screen.dart';
 import 'challenge_screen.dart';
@@ -53,7 +54,7 @@ class PracticeScreen extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const ExerciseScreen(category: 'all'),
+                    builder: (_) => const ExerciseScreen(),
                   ),
                 );
               },
@@ -65,7 +66,7 @@ class PracticeScreen extends StatelessWidget {
             _PracticeCard(
               icon: Icons.bug_report,
               title: 'Bug Hunter',
-              subtitle: 'Trouvez les erreurs dans le code BASIC',
+              subtitle: '${progress.bugsFound} bugs trouvés sur ${getBugHunterLevels().length}',
               isRetro: isRetro,
               onTap: () {
                 Navigator.push(
@@ -146,10 +147,10 @@ class PracticeScreen extends StatelessWidget {
             _PracticeCard(
               icon: Icons.play_arrow,
               title: 'Playground',
-              subtitle: 'Écrivez et testez du code BASIC librement',
+              subtitle: 'Écrivez, sauvegardez et exportez votre code BASIC',
               isRetro: isRetro,
               onTap: () {
-                Navigator.pushNamed(context, '/playground');
+                Navigator.pushNamed(context, AppRoutes.playground);
               },
             ),
           ],

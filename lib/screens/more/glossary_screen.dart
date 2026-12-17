@@ -4,14 +4,17 @@ import '../../providers/theme_provider.dart';
 import '../../data/glossary/glossary_data.dart';
 
 class GlossaryScreen extends StatefulWidget {
-  const GlossaryScreen({super.key});
+  /// Recherche affichée à l'ouverture (depuis la recherche globale).
+  final String initialQuery;
+
+  const GlossaryScreen({super.key, this.initialQuery = ''});
 
   @override
   State<GlossaryScreen> createState() => _GlossaryScreenState();
 }
 
 class _GlossaryScreenState extends State<GlossaryScreen> {
-  String _searchQuery = '';
+  late String _searchQuery = widget.initialQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +59,8 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
           // Search bar
           Padding(
             padding: const EdgeInsets.all(16),
-            child: TextField(
+            child: TextFormField(
+              initialValue: widget.initialQuery,
               onChanged: (v) => setState(() => _searchQuery = v),
               decoration: InputDecoration(
                 hintText: 'Rechercher un terme...',

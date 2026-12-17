@@ -23,16 +23,12 @@ class Lesson {
 class LessonSection {
   final String title;
   final String content;
-  final String? codeExample;
-  final String? codeExplanation;
   final String? commonMistakes;
   final String? exercise;
 
   LessonSection({
     required this.title,
     required this.content,
-    this.codeExample,
-    this.codeExplanation,
     this.commonMistakes,
     this.exercise,
   });

@@ -414,7 +414,7 @@ List<Lesson> getHistoryLessons() {
               "DIM p2 AS Point\n"
               "p1.x = 0 : p1.y = 0\n"
               "p2.x = 3 : p2.y = 4\n\n"
-              'PRINT "Distance : "; Distance(p1, p2)  → 5\n\n'
+              'PRINT "Distance : "; Distance(p1, p2)  \' affiche 5\n\n'
               "Ce code est du BASIC moderne avec TYPE, FUNCTION, et des types personnalisés.",
         ),
         LessonSection(

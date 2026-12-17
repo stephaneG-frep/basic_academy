@@ -11,8 +11,6 @@ import 'structured_lessons.dart';
 import 'advanced_lessons.dart';
 import 'history_lessons.dart';
 
-List<Lesson> get allLessons => getAllLessons();
-
 class LessonLevel {
   final String name;
   final List<Lesson> lessons;
@@ -33,62 +31,25 @@ class LessonsData {
     LessonLevel(name: 'BASIC avancé', lessons: getAdvancedLessons()),
     LessonLevel(name: 'Histoire de BASIC', lessons: getHistoryLessons()),
   ];
-}
 
-List<Lesson> getAllLessons() {
-  final List<Lesson> allLessons = [];
+  static final List<Lesson> all = [for (final l in levels) ...l.lessons];
 
-  allLessons.addAll(getIntroLessons());
-  allLessons.addAll(getFundamentalsLessons());
-  allLessons.addAll(getConditionsLessons());
-  allLessons.addAll(getLoopsLessons());
-  allLessons.addAll(getArraysLessons());
-  allLessons.addAll(getFunctionsLessons());
-  allLessons.addAll(getTextLessons());
-  allLessons.addAll(getFilesLessons());
-  allLessons.addAll(getStructuredLessons());
-  allLessons.addAll(getAdvancedLessons());
-  allLessons.addAll(getHistoryLessons());
+  static int get totalLessons => all.length;
 
-  return allLessons;
-}
-
-List<Lesson> getLessonsByLevel(int level) {
-  return getAllLessons().where((lesson) => lesson.level == level).toList();
-}
-
-List<Lesson> getLessonsByCategory(String category) {
-  return getAllLessons().where((lesson) => lesson.category == category).toList();
-}
-
-List<String> getAllCategories() {
-  return [
-    'Découverte',
-    'Fondamentaux',
-    'Conditions',
-    'Boucles',
-    'Tableaux',
-    'Fonctions',
-    'Texte',
-    'Fichiers',
-    'Programmation structurée',
-    'BASIC avancé',
-    'Histoire de BASIC',
+  /// Clés de toutes les leçons, dans l'ordre du cours. Une clé a la forme
+  /// `niveau-position` : c'est elle qui est enregistrée sur l'appareil.
+  static final List<String> allKeys = [
+    for (var l = 0; l < levels.length; l++)
+      for (var i = 0; i < levels[l].lessons.length; i++) '$l-$i',
   ];
-}
 
-Map<int, String> getLevelNames() {
-  return {
-    0: 'Découverte',
-    1: 'Fondamentaux',
-    2: 'Conditions',
-    3: 'Boucles',
-    4: 'Tableaux',
-    5: 'Fonctions',
-    6: 'Texte',
-    7: 'Fichiers',
-    8: 'Programmation structurée',
-    9: 'BASIC avancé',
-    10: 'Histoire de BASIC',
-  };
+  static final Map<String, Lesson> _byKey = Map.fromIterables(allKeys, all);
+
+  static Lesson? byKey(String key) => _byKey[key];
+
+  /// Clé d'une leçon à partir de son identifiant (`fund_04` → `1-3`).
+  static String? keyOf(String lessonId) {
+    final index = all.indexWhere((l) => l.id == lessonId);
+    return index == -1 ? null : allKeys[index];
+  }
 }

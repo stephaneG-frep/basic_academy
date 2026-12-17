@@ -14,7 +14,7 @@ List<GlossaryTerm> getAllGlossaryTerms() {
     ),
     GlossaryTerm(
       term: 'Arithmétique',
-      definition: 'Branche des mathématiques qui traite des nombres et des opérations sur eux (addition, soustraction, multiplication, division). En programmation, les opérateurs arithmétiques sont +, -, *, /, \, MOD.',
+      definition: 'Branche des mathématiques qui traite des nombres et des opérations sur eux (addition, soustraction, multiplication, division). En programmation, les opérateurs arithmétiques sont +, -, *, /, \\, MOD.',
       example: '15 MOD 4 donne 3 (le reste de la division euclidienne).',
     ),
     GlossaryTerm(

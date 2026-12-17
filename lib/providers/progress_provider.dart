@@ -1,244 +1,164 @@
 import 'package:flutter/material.dart';
+import '../core/constants/app_constants.dart';
+import '../data/exercises/exercises_data.dart';
+import '../data/lessons/lessons_data.dart';
+import '../data/projects/projects_data.dart';
 import '../services/storage_service.dart';
 
-class Note {
-  final String id;
-  final String lessonId;
-  final String text;
-  final DateTime date;
-
-  Note({
-    required this.id,
-    required this.lessonId,
-    required this.text,
-    required this.date,
-  });
-
-  Map<String, dynamic> toMap() => {
-    'id': id,
-    'lessonId': lessonId,
-    'text': text,
-    'date': date.toIso8601String(),
-  };
-
-  factory Note.fromMap(Map<String, dynamic> map) => Note(
-    id: map['id'],
-    lessonId: map['lessonId'],
-    text: map['text'],
-    date: DateTime.parse(map['date']),
-  );
-}
-
+/// Progression de l'utilisateur.
+///
+/// Les leçons sont identifiées par leur clé `niveau-position` (voir
+/// [LessonsData.keyOf]) ; tous les autres éléments par leur `id`.
 class ProgressProvider extends ChangeNotifier {
-  final Set<String> _completedLessons = {};
-  final Set<String> _completedExercises = {};
-  final Set<String> _completedProjects = {};
-  final Set<String> _completedChallenges = {};
-  final Set<String> _unlockedBadges = {};
-  final List<Note> _notes = [];
+  static final Map<String, int> _challengeDurations = {
+    for (final c in getAllChallenges()) c.id: c.durationMinutes,
+  };
+  static final Set<String> _exerciseIds =
+      ExercisesData.all.map((e) => e.id).toSet();
+  static final Set<String> _grandProjectIds =
+      ProjectsData.grandProjects.map((p) => p.id).toSet();
+
+  final Set<String> _lessons = {};
+  final Set<String> _exercises = {};
+  final Set<String> _projects = {};
+  final Set<String> _challenges = {};
+  final Set<String> _bugs = {};
+  final Set<String> _badges = {};
   String _currentLessonId = '';
-  int _currentLevel = 0;
-  int _bugsFound = 0;
 
-  Set<String> get completedLessons => _completedLessons;
-  Set<String> get completedExercises => _completedExercises;
-  Set<String> get completedProjects => _completedProjects;
-  Set<String> get completedChallenges => _completedChallenges;
-  Set<String> get unlockedBadges => _unlockedBadges;
-  List<Note> get notes => _notes;
-  String get currentLessonId => _currentLessonId;
-  int get currentLevel => _currentLevel;
-  int get bugsFound => _bugsFound;
+  int get totalLessons => LessonsData.totalLessons;
+  int get totalExercises => _exerciseIds.length;
 
-  int get completedLessonsCount => _completedLessons.length;
-  int get completedExercisesCount => _completedExercises.length;
-  int get completedProjectsCount => _completedProjects.length;
-  int get totalExercises => 40;
-  int get earnedBadges => _unlockedBadges.length;
+  int get completedLessonsCount => _lessons.length;
+  int get completedExercisesCount => _exercises.length;
+  int get completedProjectsCount => _projects.length;
+  int get completedGrandProjects =>
+      _projects.where(_grandProjectIds.contains).length;
+  int get completedMiniProjects => _projects.length - completedGrandProjects;
+  int get bugsFound => _bugs.length;
+  int get earnedBadges => _badges.length;
 
-  String? get lastLessonTitle => _currentLessonId.isNotEmpty ? _currentLessonId : null;
-  int? get lastLessonLevel => _currentLevel > 0 ? _currentLevel : null;
-  int? get lastLessonIndex => _currentLessonId.isNotEmpty ? 1 : null;
+  bool isLessonCompleted(String key) => _lessons.contains(key);
+  bool isExerciseCompleted(String id) => _exercises.contains(id);
+  bool isProjectCompleted(String id) => _projects.contains(id);
+  bool isChallengeCompleted(String id) => _challenges.contains(id);
+  bool hasBadge(String id) => _badges.contains(id);
 
-  int get completedMiniProjects {
-    return _completedProjects.where((id) => !id.startsWith('grand_')).length;
+  int completedChallenges(int minutes) =>
+      _challenges.where((id) => _challengeDurations[id] == minutes).length;
+
+  int getLevelCompletedCount(int level) =>
+      _lessons.where((key) => key.startsWith('$level-')).length;
+
+  bool _isLevelCompleted(int level) =>
+      getLevelCompletedCount(level) >= LessonsData.levels[level].lessons.length;
+
+  /// Premier niveau du cours qui n'est pas encore terminé.
+  int get currentLevel {
+    for (var level = 0; level < AppConstants.totalLevels; level++) {
+      if (!_isLevelCompleted(level)) return level;
+    }
+    return AppConstants.totalLevels - 1;
   }
 
-  int get completedGrandProjects {
-    return _completedProjects.where((id) => id.startsWith('grand_')).length;
-  }
-
-  int get challenges5Min {
-    return _completedChallenges.where((id) => id.contains('_5m')).length;
-  }
-
-  int get challenges10Min {
-    return _completedChallenges.where((id) => id.contains('_10m')).length;
-  }
-
-  int get challenges30Min {
-    return _completedChallenges.where((id) => id.contains('_30m')).length;
-  }
-
-  int getLevelCompletedCount(int level) {
-    return _completedLessons.where((id) => id.startsWith('$level-')).length;
+  /// Leçon à proposer pour « Continuer » : la première non terminée après la
+  /// dernière leçon suivie, sinon la première non terminée du cours.
+  /// `null` quand tout est terminé.
+  String? get nextLessonKey {
+    final keys = LessonsData.allKeys;
+    final start = keys.indexOf(_currentLessonId) + 1;
+    for (final key in [...keys.skip(start), ...keys.take(start)]) {
+      if (!_lessons.contains(key)) return key;
+    }
+    return null;
   }
 
   void loadProgress() {
-    final lessons = StorageService.getProgress('completedLessons', defaultValue: []);
-    _completedLessons.addAll(List<String>.from(lessons));
-
-    final exercises = StorageService.getProgress('completedExercises', defaultValue: []);
-    _completedExercises.addAll(List<String>.from(exercises));
-
-    final projects = StorageService.getProgress('completedProjects', defaultValue: []);
-    _completedProjects.addAll(List<String>.from(projects));
-
-    final challenges = StorageService.getProgress('completedChallenges', defaultValue: []);
-    _completedChallenges.addAll(List<String>.from(challenges));
-
-    final badges = StorageService.getProgress('unlockedBadges', defaultValue: []);
-    _unlockedBadges.addAll(List<String>.from(badges));
-
-    _currentLessonId = StorageService.getProgress('currentLessonId', defaultValue: '');
-    _currentLevel = StorageService.getProgress('currentLevel', defaultValue: 0);
-    _bugsFound = StorageService.getProgress('bugsFound', defaultValue: 0);
-
+    _load('completedLessons', _lessons, LessonsData.allKeys.toSet());
+    _load('completedExercises', _exercises, _exerciseIds);
+    _load('completedProjects', _projects);
+    _load('completedChallenges', _challenges);
+    _load('foundBugs', _bugs);
+    _load('unlockedBadges', _badges,
+        AppConstants.badges.map((b) => b.id).toSet());
+    final current = StorageService.getProgress('currentLessonId');
+    _currentLessonId = current is String ? current : '';
+    _unlockEarnedBadges();
     notifyListeners();
   }
 
-  Future<void> completeLesson(String lessonId) async {
-    _completedLessons.add(lessonId);
-    _currentLessonId = lessonId;
-    await StorageService.setProgress('completedLessons', _completedLessons.toList());
-    await StorageService.setProgress('currentLessonId', lessonId);
-    _checkBadges();
+  /// [valid] écarte les identifiants obsolètes (par exemple « all », que les
+  /// premières versions enregistraient à la place de l'exercice).
+  void _load(String key, Set<String> target, [Set<String>? valid]) {
+    final raw = StorageService.getProgress(key);
+    target.clear();
+    if (raw is! List) return;
+    target.addAll(raw
+        .whereType<String>()
+        .where((id) => valid == null || valid.contains(id)));
+  }
+
+  Future<void> completeLesson(String key) async {
+    _currentLessonId = key;
+    final saved = StorageService.setProgress('currentLessonId', key);
+    await _complete('completedLessons', _lessons, key);
+    await saved;
+  }
+
+  Future<void> completeExercise(String id) =>
+      _complete('completedExercises', _exercises, id);
+
+  Future<void> completeProject(String id) =>
+      _complete('completedProjects', _projects, id);
+
+  Future<void> completeChallenge(String id) =>
+      _complete('completedChallenges', _challenges, id);
+
+  Future<void> addBugFound(String id) => _complete('foundBugs', _bugs, id);
+
+  Future<void> _complete(String key, Set<String> target, String id) async {
+    target.add(id);
+    _unlockEarnedBadges();
     notifyListeners();
+    await StorageService.setProgress(key, target.toList());
+    await StorageService.setProgress('unlockedBadges', _badges.toList());
   }
 
-  Future<void> completeExercise(String exerciseId) async {
-    _completedExercises.add(exerciseId);
-    await StorageService.setProgress('completedExercises', _completedExercises.toList());
-    _checkBadges();
-    notifyListeners();
-  }
-
-  Future<void> completeProject(String projectId) async {
-    _completedProjects.add(projectId);
-    await StorageService.setProgress('completedProjects', _completedProjects.toList());
-    _checkBadges();
-    notifyListeners();
-  }
-
-  Future<void> completeChallenge(String challengeId) async {
-    _completedChallenges.add(challengeId);
-    await StorageService.setProgress('completedChallenges', _completedChallenges.toList());
-    notifyListeners();
-  }
-
-  Future<void> setCurrentLevel(int level) async {
-    _currentLevel = level;
-    await StorageService.setProgress('currentLevel', level);
-    notifyListeners();
-  }
-
-  Future<void> addBugFound() async {
-    _bugsFound++;
-    await StorageService.setProgress('bugsFound', _bugsFound);
-    _checkBadges();
-    notifyListeners();
-  }
-
-  Future<void> unlockBadge(String badgeId) async {
-    _unlockedBadges.add(badgeId);
-    await StorageService.setProgress('unlockedBadges', _unlockedBadges.toList());
-    notifyListeners();
-  }
-
-  void _checkBadges() {
-    if (_completedLessons.contains('hello_world') && !_unlockedBadges.contains('hello_world')) {
-      unlockBadge('hello_world');
-    }
-    if (_completedLessons.contains('variables_intro') && !_unlockedBadges.contains('first_variable')) {
-      unlockBadge('first_variable');
-    }
-    if (_completedLessons.contains('conditions_intro') && !_unlockedBadges.contains('conditions_master')) {
-      unlockBadge('conditions_master');
-    }
-    if (_completedLessons.contains('loops_intro') && !_unlockedBadges.contains('loops_tamer')) {
-      unlockBadge('loops_tamer');
-    }
-    if (_bugsFound >= 5 && !_unlockedBadges.contains('bug_hunter')) {
-      unlockBadge('bug_hunter');
-    }
-    if (_completedProjects.isNotEmpty && !_unlockedBadges.contains('first_project')) {
-      unlockBadge('first_project');
-    }
-    if (_completedProjects.length >= 10 && !_unlockedBadges.contains('ten_projects')) {
-      unlockBadge('ten_projects');
-    }
-  }
-
-  double get overallProgression {
-    int totalItems = 60 + 40 + 22 + 30;
-    int completed = _completedLessons.length + _completedExercises.length +
-        _completedProjects.length + _completedChallenges.length;
-    return (completed / totalItems * 100).clamp(0, 100);
-  }
-
-  bool isLessonCompleted(String lessonId) => _completedLessons.contains(lessonId);
-  bool isExerciseCompleted(String exerciseId) => _completedExercises.contains(exerciseId);
-  bool isProjectCompleted(String projectId) => _completedProjects.contains(projectId);
-
-  Future<void> saveNote(String lessonId, String text) async {
-    _notes.add(Note(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      lessonId: lessonId,
-      text: text,
-      date: DateTime.now(),
-    ));
-    await StorageService.setProgress('notes', _notes.map((n) => n.toMap()).toList());
-    notifyListeners();
-  }
-
-  Future<void> updateNote(String noteId, String text) async {
-    final index = _notes.indexWhere((n) => n.id == noteId);
-    if (index != -1) {
-      final old = _notes[index];
-      _notes[index] = Note(
-        id: old.id,
-        lessonId: old.lessonId,
-        text: text,
-        date: old.date,
-      );
-      await StorageService.setProgress('notes', _notes.map((n) => n.toMap()).toList());
-      notifyListeners();
-    }
-  }
-
-  Future<void> deleteNote(String noteId) async {
-    _notes.removeWhere((n) => n.id == noteId);
-    await StorageService.setProgress('notes', _notes.map((n) => n.toMap()).toList());
-    notifyListeners();
+  void _unlockEarnedBadges() {
+    final levels = List.generate(AppConstants.totalLevels, (i) => i);
+    final earned = {
+      'hello_world': _lessons.contains(LessonsData.keyOf('intro_04')),
+      'first_variable': _lessons.contains(LessonsData.keyOf('fund_04')),
+      'conditions_master': _isLevelCompleted(2),
+      'loops_tamer': _isLevelCompleted(3),
+      'bug_hunter': _bugs.length >= 5,
+      'first_project': _projects.isNotEmpty,
+      'ten_projects': completedMiniProjects >= 10,
+      'explorer': levels.every((l) => getLevelCompletedCount(l) > 0),
+      'master': _lessons.length >= totalLessons,
+    };
+    earned.forEach((id, unlocked) {
+      if (unlocked) _badges.add(id);
+    });
   }
 
   Future<void> resetProgress() async {
-    _completedLessons.clear();
-    _completedExercises.clear();
-    _completedProjects.clear();
-    _completedChallenges.clear();
-    _unlockedBadges.clear();
+    final stores = {
+      'completedLessons': _lessons,
+      'completedExercises': _exercises,
+      'completedProjects': _projects,
+      'completedChallenges': _challenges,
+      'foundBugs': _bugs,
+      'unlockedBadges': _badges,
+    };
+    for (final store in stores.values) {
+      store.clear();
+    }
     _currentLessonId = '';
-    _currentLevel = 0;
-    _bugsFound = 0;
-    await StorageService.setProgress('completedLessons', []);
-    await StorageService.setProgress('completedExercises', []);
-    await StorageService.setProgress('completedProjects', []);
-    await StorageService.setProgress('completedChallenges', []);
-    await StorageService.setProgress('unlockedBadges', []);
-    await StorageService.setProgress('currentLessonId', '');
-    await StorageService.setProgress('currentLevel', 0);
-    await StorageService.setProgress('bugsFound', 0);
     notifyListeners();
+    for (final key in stores.keys) {
+      await StorageService.setProgress(key, []);
+    }
+    await StorageService.setProgress('currentLessonId', '');
   }
 }

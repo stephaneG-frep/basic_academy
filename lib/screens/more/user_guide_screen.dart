@@ -12,7 +12,7 @@ class UserGuideScreen extends StatelessWidget {
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
-    final sections = UserGuideData.sections;
+    const sections = UserGuideData.sections;
 
     return Scaffold(
       appBar: AppBar(

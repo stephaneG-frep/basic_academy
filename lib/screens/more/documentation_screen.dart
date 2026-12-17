@@ -5,14 +5,17 @@ import '../../providers/favorites_provider.dart';
 import '../../data/documentation/documentation_data.dart';
 
 class DocumentationScreen extends StatefulWidget {
-  const DocumentationScreen({super.key});
+  /// Recherche affichée à l'ouverture (depuis la recherche globale).
+  final String initialQuery;
+
+  const DocumentationScreen({super.key, this.initialQuery = ''});
 
   @override
   State<DocumentationScreen> createState() => _DocumentationScreenState();
 }
 
 class _DocumentationScreenState extends State<DocumentationScreen> {
-  String _searchQuery = '';
+  late String _searchQuery = widget.initialQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +52,8 @@ class _DocumentationScreenState extends State<DocumentationScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: TextField(
+            child: TextFormField(
+              initialValue: widget.initialQuery,
               onChanged: (v) => setState(() => _searchQuery = v),
               decoration: InputDecoration(
                 hintText: 'Rechercher une commande...',

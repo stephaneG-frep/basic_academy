@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
-import '../../providers/progress_provider.dart';
+import '../../providers/notes_provider.dart';
+import '../../data/lessons/lessons_data.dart';
+import '../../widgets/note_dialog.dart';
 
 class NotesScreen extends StatelessWidget {
   const NotesScreen({super.key});
@@ -9,11 +11,11 @@ class NotesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
-    final progress = Provider.of<ProgressProvider>(context);
+    final provider = Provider.of<NotesProvider>(context);
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
-    final notes = progress.notes;
+    final notes = provider.notes.entries.toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -89,7 +91,7 @@ class NotesScreen extends StatelessWidget {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  note.lessonId,
+                                  LessonsData.byKey(note.key)?.title ?? note.key,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -108,7 +110,7 @@ class NotesScreen extends StatelessWidget {
                                       : cs.onSurface,
                                 ),
                                 onPressed: () {
-                                  _showEditDialog(context, progress, note);
+                                  showNoteDialog(context, note.key);
                                 },
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
@@ -123,7 +125,7 @@ class NotesScreen extends StatelessWidget {
                                       : cs.error,
                                 ),
                                 onPressed: () {
-                                  progress.deleteNote(note.id);
+                                  provider.deleteNote(note.key);
                                 },
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
@@ -132,19 +134,9 @@ class NotesScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            note.text,
+                            note.value,
                             style: TextStyle(
                               color: isRetro ? const Color(0xFF33FF33) : null,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            note.date.toString().split(' ')[0],
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isRetro
-                                  ? const Color(0xFF33FF33).withValues(alpha: 0.4)
-                                  : cs.onSurface.withValues(alpha: 0.4),
                             ),
                           ),
                         ],
@@ -154,53 +146,6 @@ class NotesScreen extends StatelessWidget {
                 );
               },
             ),
-    );
-  }
-
-  void _showEditDialog(BuildContext context, ProgressProvider progress, note) {
-    final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
-    final isRetro = themeProvider.isRetro;
-    final ctrl = TextEditingController(text: note.text);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: isRetro ? const Color(0xFF111111) : null,
-        title: Text(
-          'Modifier la note',
-          style: TextStyle(
-            color: isRetro ? const Color(0xFF33FF33) : null,
-          ),
-        ),
-        content: TextField(
-          controller: ctrl,
-          maxLines: 4,
-          decoration: InputDecoration(
-            hintText: 'Votre note...',
-            hintStyle: TextStyle(
-              color: isRetro
-                  ? const Color(0xFF33FF33).withValues(alpha: 0.4)
-                  : null,
-            ),
-          ),
-          style: TextStyle(
-            color: isRetro ? const Color(0xFF33FF33) : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              progress.updateNote(note.id, ctrl.text);
-              Navigator.pop(ctx);
-            },
-            child: const Text('Sauvegarder'),
-          ),
-        ],
-      ),
     );
   }
 }

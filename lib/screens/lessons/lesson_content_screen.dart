@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
 import '../../providers/favorites_provider.dart';
-import '../../providers/notes_provider.dart';
+import '../../core/utils/lesson_content_parser.dart';
 import '../../models/lesson.dart';
+import '../../widgets/code_block.dart';
+import '../../widgets/note_dialog.dart';
 
 class LessonContentScreen extends StatelessWidget {
   final String lessonId;
@@ -22,7 +23,6 @@ class LessonContentScreen extends StatelessWidget {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final progress = Provider.of<ProgressProvider>(context);
     final favorites = Provider.of<FavoritesProvider>(context);
-    final notes = Provider.of<NotesProvider>(context);
     final isRetro = themeProvider.isRetro;
     final cs = Theme.of(context).colorScheme;
 
@@ -55,53 +55,7 @@ class LessonContentScreen extends StatelessWidget {
               Icons.note_add_outlined,
               color: isRetro ? const Color(0xFF33FF33) : cs.onSurface,
             ),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (ctx) {
-                  final ctrl = TextEditingController();
-                  return AlertDialog(
-                    backgroundColor: isRetro ? const Color(0xFF111111) : null,
-                    title: Text(
-                      'Ajouter une note',
-                      style: TextStyle(
-                        color: isRetro ? const Color(0xFF33FF33) : null,
-                      ),
-                    ),
-                    content: TextField(
-                      controller: ctrl,
-                      maxLines: 4,
-                      decoration: InputDecoration(
-                        hintText: 'Votre note...',
-                        hintStyle: TextStyle(
-                          color: isRetro
-                              ? const Color(0xFF33FF33).withValues(alpha: 0.4)
-                              : null,
-                        ),
-                      ),
-                      style: TextStyle(
-                        color: isRetro ? const Color(0xFF33FF33) : null,
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Annuler'),
-                      ),
-                      FilledButton(
-                        onPressed: () {
-                          if (ctrl.text.isNotEmpty) {
-                            notes.saveNote(lessonId, ctrl.text);
-                          }
-                          Navigator.pop(ctx);
-                        },
-                        child: const Text('Sauvegarder'),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
+            onPressed: () => showNoteDialog(context, lessonId),
           ),
         ],
       ),
@@ -117,93 +71,25 @@ class LessonContentScreen extends StatelessWidget {
                 isRetro: isRetro,
               ),
               const SizedBox(height: 8),
-              _ContentCard(
-                isRetro: isRetro,
-                child: Text(
-                  lesson.sections[i].content,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.6,
-                    color: isRetro
-                        ? const Color(0xFF33FF33)
-                        : cs.onSurface,
-                  ),
-                ),
-              ),
-              if (lesson.sections[i].codeExample != null) ...[
-                const SizedBox(height: 16),
-                Card(
-                  color: isRetro ? const Color(0xFF0A0A0A) : const Color(0xFF1E1E1E),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            Icon(Icons.code, size: 16, color: Colors.grey[500]),
-                            const SizedBox(width: 8),
-                            Text(
-                              'BASIC',
-                              style: TextStyle(
-                                color: Colors.grey[500],
-                                fontSize: 12,
-                              ),
+              for (final block in parseLessonContent(lesson.sections[i].content))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: block.isCode
+                      ? CodeBlock(code: block.text)
+                      : _ContentCard(
+                          isRetro: isRetro,
+                          child: Text(
+                            block.text,
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 1.6,
+                              color: isRetro
+                                  ? const Color(0xFF33FF33)
+                                  : cs.onSurface,
                             ),
-                            const Spacer(),
-                            IconButton(
-                              icon: const Icon(Icons.copy, size: 16, color: Colors.grey),
-                              onPressed: () {
-                                Clipboard.setData(
-                                  ClipboardData(
-                                    text: lesson.sections[i].codeExample!,
-                                  ),
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Code copié!')),
-                                );
-                              },
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Divider(height: 1, color: Colors.grey),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          lesson.sections[i].codeExample!,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 14,
-                            color: isRetro
-                                ? const Color(0xFF33FF33)
-                                : const Color(0xFFD4D4D4),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
                 ),
-                if (lesson.sections[i].codeExplanation != null) ...[
-                  const SizedBox(height: 8),
-                  _ContentCard(
-                    isRetro: isRetro,
-                    child: Text(
-                      lesson.sections[i].codeExplanation!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: isRetro
-                            ? const Color(0xFF33FF33).withValues(alpha: 0.7)
-                            : cs.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
               if (lesson.sections[i].commonMistakes != null) ...[
                 const SizedBox(height: 16),
                 Card(
@@ -289,14 +175,16 @@ class LessonContentScreen extends StatelessWidget {
 
             Center(
               child: FilledButton.icon(
-                onPressed: () {
+                onPressed: progress.isLessonCompleted(lessonId) ? null : () {
                   progress.completeLesson(lessonId);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Leçon terminée!')),
+                    const SnackBar(content: Text('Leçon terminée !')),
                   );
                 },
                 icon: const Icon(Icons.check),
-                label: const Text('Marquer comme terminée'),
+                label: Text(progress.isLessonCompleted(lessonId)
+                    ? 'Leçon terminée'
+                    : 'Marquer comme terminée'),
                 style: FilledButton.styleFrom(
                   backgroundColor: isRetro ? const Color(0xFF33FF33) : null,
                   foregroundColor: isRetro ? const Color(0xFF0A0A0A) : null,
@@ -342,8 +230,10 @@ class _ContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       color: isRetro ? const Color(0xFF111111) : null,
-      child: Padding(
+      child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(16),
         child: child,
       ),

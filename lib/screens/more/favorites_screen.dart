@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/favorites_provider.dart';
+import '../../data/lessons/lessons_data.dart';
+import '../lessons/lesson_content_screen.dart';
+import 'documentation_screen.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -51,8 +54,19 @@ class FavoritesScreen extends StatelessWidget {
                           Icons.menu_book,
                           color: isRetro ? const Color(0xFF33FF33) : cs.primary,
                         ),
+                        onTap: LessonsData.byKey(lessonId) == null
+                            ? null
+                            : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => LessonContentScreen(
+                                      lessonId: lessonId,
+                                      lesson: LessonsData.byKey(lessonId)!,
+                                    ),
+                                  ),
+                                ),
                         title: Text(
-                          lessonId,
+                          LessonsData.byKey(lessonId)?.title ?? lessonId,
                           style: TextStyle(
                             color: isRetro ? const Color(0xFF33FF33) : null,
                           ),
@@ -87,6 +101,13 @@ class FavoritesScreen extends StatelessWidget {
                         leading: Icon(
                           Icons.code,
                           color: isRetro ? const Color(0xFF33FF33) : cs.primary,
+                        ),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                DocumentationScreen(initialQuery: docName),
+                          ),
                         ),
                         title: Text(
                           docName,

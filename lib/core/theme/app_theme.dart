@@ -114,7 +114,6 @@ class AppTheme {
   }
 
   static ThemeData get retroTheme {
-    const mono = TextStyle(fontFamily: 'monospace');
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,

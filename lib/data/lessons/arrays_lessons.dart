@@ -39,8 +39,8 @@ List<Lesson> getArraysLessons() {
               "notes(3) = 20\n"
               "notes(4) = 14\n\n"
               "Lire des valeurs :\n"
-              'PRINT notes(0)  " affiche 15\n'
-              'PRINT notes(3)  " affiche 20\n\n'
+              'PRINT notes(0)  \' affiche 15\n'
+              'PRINT notes(3)  \' affiche 20\n\n'
               "Utiliser comme n'importe quelle variable :\n"
               "moyenne = (notes(0) + notes(1) + notes(2) + notes(3) + notes(4)) / 5",
         ),

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/code_block.dart';
 import '../../providers/progress_provider.dart';
+import '../../data/projects/projects_data.dart';
+import '../../models/bug_hunter_level.dart';
 
 class BugHunterScreen extends StatefulWidget {
   const BugHunterScreen({super.key});
@@ -16,73 +19,24 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
   bool _answered = false;
   int _score = 0;
 
-  final List<Map<String, dynamic>> _bugs = [
-    {
-      'code': '10 PRINT "Bonjour"\n20 PRINT "Monde"\nEND',
-      'question': 'Quelle est l\'erreur dans ce code ?',
-      'options': [
-        'Il manque le numéro de ligne pour END',
-        'PRINT n\'est pas un mot-clé BASIC',
-        'Les guillemets sont incorrects',
-        'Il n\'y a pas d\'erreur',
-      ],
-      'correctIndex': 0,
-      'explanation': 'La ligne END doit avoir un numéro de ligne, par exemple: 30 END',
-      'difficulty': 'Facile',
-    },
-    {
-      'code': '10 LET X = 5\n20 LET Y = 10\n30 PRINT X + Y',
-      'question': 'Ce code est-il correct ?',
-      'options': [
-        'Non, LET ne s\'utilise pas ainsi',
-        'Non, PRINT ne peut pas afficher une expression',
-        'Oui, ce code est correct',
-        'Non, il manque END',
-      ],
-      'correctIndex': 2,
-      'explanation': 'Ce code est correct. Il assigne des valeurs et les additionne.',
-      'difficulty': 'Facile',
-    },
-    {
-      'code': '10 FOR I = 1 TO 5\n20 PRINT I\n30 WEND',
-      'question': 'Quelle est l\'erreur ?',
-      'options': [
-        'Il manque NEXT',
-        'FOR ne peut pas aller de 1 à 5',
-        'WEND est incorrect ici',
-        'PRINT ne peut pas afficher une variable',
-      ],
-      'correctIndex': 0,
-      'explanation': 'Une boucle FOR doit être fermée par NEXT, pas WEND. WEND est pour WHILE.',
-      'difficulty': 'Moyen',
-    },
-    {
-      'code': '10 INPUT "Entrez un nombre: ";N\n20 IF N > 10 THEN PRINT "Grand"\n30 END',
-      'question': 'Ce code fonctionne-t-il ?',
-      'options': [
-        'Non, la syntaxe de IF est incorrecte',
-        'Non, INPUT ne peut pas avoir de chaîne',
-        'Oui, ce code est correct',
-        'Non, il manque GOTO',
-      ],
-      'correctIndex': 2,
-      'explanation': 'Ce code est correct. Il demande un nombre et vérifie s\'il est supérieur à 10.',
-      'difficulty': 'Moyen',
-    },
-    {
-      'code': '10 DIM A(5)\n20 FOR I = 1 TO 5\n30 LET A[I] = I * 2\n40 NEXT I\n50 PRINT A[3]\n60 END',
-      'question': 'Quelle est l\'erreur ?',
-      'options': [
-        'On ne peut pas utiliser DIM avec FOR',
-        'Les crochets sont incorrects pour les tableaux BASIC',
-        'PRINT ne peut pas afficher un élément de tableau',
-        'Il n\'y a pas d\'erreur',
-      ],
-      'correctIndex': 1,
-      'explanation': 'En BASIC, les éléments de tableau s\'accessent avec des parenthèses: A(3) et non A[3].',
-      'difficulty': 'Difficile',
-    },
-  ];
+  final List<BugHunterLevel> _bugs = getBugHunterLevels();
+
+  /// Ordre d'affichage des réponses : dans les données, la bonne réponse est
+  /// presque toujours la première. Mélangé une fois par niveau et par partie.
+  late List<List<int>> _choiceOrders;
+
+  @override
+  void initState() {
+    super.initState();
+    _shuffleChoices();
+  }
+
+  void _shuffleChoices() {
+    _choiceOrders = [
+      for (final bug in _bugs)
+        List.generate(bug.choices.length, (i) => i)..shuffle(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +114,7 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                bug['difficulty'],
+                bug.difficulty,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -173,7 +127,7 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
 
             // Question
             Text(
-              bug['question'],
+              '${bug.title}\n${bug.bugDescription}',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -196,7 +150,7 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
                         Icon(Icons.bug_report, size: 16, color: Colors.red.shade300),
                         const SizedBox(width: 8),
                         Text(
-                          'Code à débugger',
+                          'Code à déboguer',
                           style: TextStyle(
                             color: Colors.grey[500],
                             fontSize: 12,
@@ -210,7 +164,7 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      bug['code'],
+                      bug.buggyCode,
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 14,
@@ -227,19 +181,19 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
             const SizedBox(height: 16),
 
             // Options
-            ...List.generate(bug['options'].length, (index) {
+            ..._choiceOrders[_currentIndex].map((index) {
               final isSelected = _selectedAnswer == index;
-              final isCorrect = index == bug['correctIndex'];
+              final isCorrect = index == bug.correctIndex;
               Color? bgColor;
               if (_answered) {
                 if (isCorrect) {
                   bgColor = isRetro
                       ? const Color(0xFF33FF33).withValues(alpha: 0.15)
-                      : Colors.green.shade50;
+                      : Colors.green.withValues(alpha: 0.2);
                 } else if (isSelected && !isCorrect) {
                   bgColor = isRetro
                       ? const Color(0xFFFF6584).withValues(alpha: 0.15)
-                      : Colors.red.shade50;
+                      : Colors.red.withValues(alpha: 0.2);
                 }
               }
 
@@ -256,13 +210,14 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
                             setState(() {
                               _selectedAnswer = val;
                               _answered = true;
-                              if (val == bug['correctIndex']) {
+                              if (val == bug.correctIndex) {
                                 _score++;
+                                progress.addBugFound(bug.id);
                               }
                             });
                           },
                     title: Text(
-                      bug['options'][index],
+                      bug.choices[index],
                       style: TextStyle(
                         fontSize: 13,
                         color: isRetro ? const Color(0xFF33FF33) : null,
@@ -281,14 +236,23 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
               Card(
                 color: isRetro
                     ? const Color(0xFF33FF33).withValues(alpha: 0.05)
-                    : Colors.blue.shade50,
+                    : cs.surfaceContainerHighest,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(
-                    bug['explanation'],
-                    style: TextStyle(
-                      color: isRetro ? const Color(0xFF33FF33) : cs.onSurface,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        bug.explanation,
+                        style: TextStyle(
+                          color: isRetro ? const Color(0xFF33FF33) : cs.onSurface,
+                        ),
+                      ),
+                      if (bug.fixedCode != bug.buggyCode) ...[
+                        const SizedBox(height: 12),
+                        CodeBlock(code: bug.fixedCode, label: 'Code corrigé'),
+                      ],
+                    ],
                   ),
                 ),
               ),
@@ -376,6 +340,7 @@ class _BugHunterScreenState extends State<BugHunterScreen> {
                     _selectedAnswer = null;
                     _answered = false;
                     _score = 0;
+                    _shuffleChoices();
                   });
                 },
                 style: FilledButton.styleFrom(

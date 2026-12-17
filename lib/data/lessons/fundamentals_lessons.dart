@@ -37,8 +37,8 @@ List<Lesson> getFundamentalsLessons() {
               'PRINT "Le reste est : "; 17 / 3\n\n'
               "BASIC calcule d'abord l'expression mathématique, puis affiche le résultat.\n\n"
               "Attention à la différence entre :\n"
-              'PRINT "2+2"   → affiche : 2+2 (le texte tel quel)\n'
-              "PRINT 2+2    → affiche : 4 (le résultat du calcul)",
+              'PRINT "2+2"   \' affiche 2+2 (le texte tel quel)\n'
+              "PRINT 2+2    ' affiche 4 (le résultat du calcul)",
         ),
         LessonSection(
           title: "Le point-virgule et la virgule dans PRINT",
@@ -164,7 +164,7 @@ List<Lesson> getFundamentalsLessons() {
               'INPUT "Entrez le premier nombre : "; a\n'
               'INPUT "Entrez le deuxième nombre : "; b\n'
               'PRINT ""\n'
-              'PRINT "Résultats :\n'
+              'PRINT "Résultats :"\n'
               'PRINT "Addition :       "; a + b\n'
               'PRINT "Soustraction :   "; a - b\n'
               'PRINT "Multiplication : "; a * b\n'
@@ -191,7 +191,7 @@ List<Lesson> getFundamentalsLessons() {
               "l'ordinateur affiche une erreur.\n"
               '   Solution avancée : utiliser INPUT avec une chaîne et valider ensuite.\n\n'
               '4. Oublier le point-virgule dans INPUT :\n'
-              '   INPUT "Nom : ", nom → La virgule ajoute un espace supplémentaire.\n'
+              '   INPUT "Nom : ", nom\$ → Avec une virgule, BASIC n\'affiche pas le « ? » après le message.\n'
               '   Préférez le point-virgule pour un affichage plus propre.',
           exercise:
               "Créez un programme qui :\n"
@@ -385,7 +385,7 @@ List<Lesson> getFundamentalsLessons() {
               'fahrenheit = celsius * 9 / 5 + 32\n'
               'kelvin = celsius + 273.15\n'
               'PRINT ""\n'
-              'PRINT "Résultats :\n'
+              'PRINT "Résultats :"\n'
               'PRINT celsius; " °C = "; fahrenheit; " °F"\n'
               'PRINT celsius; " °C = "; kelvin; " K"\n\n'
               "Ce programme démontre l'utilisation de variables pour stocker des valeurs "
@@ -426,13 +426,13 @@ List<Lesson> getFundamentalsLessons() {
               "Exemple :\n"
               "a = 10\n"
               "b = 3\n"
-              'PRINT "Addition : "; a + b        " 13\n'
-              'PRINT "Soustraction : "; a - b     " 7\n'
-              'PRINT "Multiplication : "; a * b   " 30\n'
-              'PRINT "Division : "; a / b         " 3.333333\n'
-              'PRINT "Division entière : "; a \\ b " 3\n'
-              'PRINT "Reste : "; a MOD b          " 1\n'
-              'PRINT "Puissance : "; a ^ b        " 1000',
+              'PRINT "Addition : "; a + b        \' 13\n'
+              'PRINT "Soustraction : "; a - b     \' 7\n'
+              'PRINT "Multiplication : "; a * b   \' 30\n'
+              'PRINT "Division : "; a / b         \' 3.333333\n'
+              'PRINT "Division entière : "; a \\ b \' 3\n'
+              'PRINT "Reste : "; a MOD b          \' 1\n'
+              'PRINT "Puissance : "; a ^ b        \' 1000',
         ),
         LessonSection(
           title: "L'ordre des opérations",
@@ -559,7 +559,7 @@ List<Lesson> getFundamentalsLessons() {
               'IF discriminant > 0 THEN\n'
               '    x1 = (-b + SQR(discriminant)) / (2 * a)\n'
               '    x2 = (-b - SQR(discriminant)) / (2 * a)\n'
-              '    PRINT "Deux solutions :\n'
+              '    PRINT "Deux solutions :"\n'
               '    PRINT "x1 = "; x1\n'
               '    PRINT "x2 = "; x2\n'
               'ELSEIF discriminant = 0 THEN\n'

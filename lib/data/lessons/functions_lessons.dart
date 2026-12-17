@@ -132,9 +132,9 @@ List<Lesson> getFunctionsLessons() {
               "    Carre = x * x\n"
               "END FUNCTION\n\n"
               "On l'utilise comme une variable :\n"
-              "PRINT Carre(5)     → 25\n"
+              "PRINT Carre(5)     ' affiche 25\n"
               "resultat = Carre(10) → resultat vaut 100\n"
-              "PRINT Carre(3) + Carre(4) → 25\n\n"
+              "PRINT Carre(3) + Carre(4) ' affiche 25\n\n"
               "La valeur de retour est assignée au nom de la fonction. "
               "C'est le mécanisme de retour en BASIC.",
         ),
@@ -162,22 +162,22 @@ List<Lesson> getFunctionsLessons() {
               "        Absolu = x\n"
               "    END IF\n"
               "END FUNCTION\n\n"
-              "PRINT Minimum(5, 3)    → 3\n"
-              "PRINT Maximum(5, 3)    → 5\n"
-              "PRINT Absolu(-7)       → 7\n\n"
+              "PRINT Minimum(5, 3)    ' affiche 3\n"
+              "PRINT Maximum(5, 3)    ' affiche 5\n"
+              "PRINT Absolu(-7)       ' affiche 7\n\n"
               "Ces fonctions sont réutilisables dans tout le programme.",
         ),
         LessonSection(
           title: "Fonctions avec chaînes",
           content:
-              "FUNCTION Initial(prenom\$)\n"
-              "    Initial = LEFT\$(prenom\$, 1)\n"
+              "FUNCTION Initial\$(prenom\$)\n"
+              "    Initial\$ = LEFT\$(prenom\$, 1)\n"
               "END FUNCTION\n\n"
-              "FUNCTION Majuscule(texte\$)\n"
-              "    Majuscule = UCASE\$(texte\$)\n"
+              "FUNCTION Majuscule\$(texte\$)\n"
+              "    Majuscule\$ = UCASE\$(texte\$)\n"
               "END FUNCTION\n\n"
-              'PRINT Initial("Jean")        → J\n'
-              'PRINT Majuscule("bonjour")    → BONJOUR\n\n'
+              'PRINT Initial\$("Jean")        \' affiche J\n'
+              'PRINT Majuscule\$("bonjour")    \' affiche BONJOUR\n\n'
               "Les fonctions peuvent retourner des chaînes (avec \$ dans le nom) "
               "ou des nombres (sans \$).",
         ),
@@ -253,17 +253,17 @@ List<Lesson> getFunctionsLessons() {
           content:
               "La portée (scope) définit où une variable est visible dans le programme.\n\n"
               "Variable globale : déclarée en dehors de tout SUB/FUNCTION, "
-              "visible partout dans le programme.\n\n"
+              "visible dans les SUB et FUNCTION seulement si elle est déclarée avec DIM SHARED.\n\n"
               "Variable locale : déclarée dans un SUB/FUNCTION, "
               "visible uniquement dans ce bloc.\n\n"
               "Exemple :\n"
-              "x = 10  ' variable globale\n\n"
+              "x = 10  ' variable du programme principal\n\n"
               "SUB Montrer\n"
-              "    x = 20  ' variable locale (masque la globale)\n"
-              '    PRINT "Dans SUB : "; x  → 20\n'
+              "    x = 20  ' variable locale (une autre variable x)\n"
+              '    PRINT "Dans SUB : "; x  \' affiche 20\n'
               "END SUB\n\n"
               "CALL Montrer\n"
-              'PRINT "Dans main : "; x  → 10\n\n'
+              'PRINT "Dans main : "; x  \' affiche 10\n\n'
               "La variable x dans le SUB est DIFFÉRENTE de celle du programme principal.",
         ),
         LessonSection(
@@ -288,7 +288,8 @@ List<Lesson> getFunctionsLessons() {
           title: "Quand utiliser des variables globales",
           content:
               "Les variables globales sont utiles pour des données partagées :\n\n"
-              "score = 0  ' score global\n\n"
+              "DIM SHARED score  ' SHARED : visible dans les SUB et FUNCTION\n"
+              "score = 0\n\n"
               "SUB AjouterPoints(pts)\n"
               "    score = score + pts\n"
               "    PRINT \"Score : \"; score\n"
@@ -308,7 +309,7 @@ List<Lesson> getFunctionsLessons() {
               "Une constante est une variable dont la valeur ne change jamais :\n\n"
               "CONST PI = 3.14159265\n"
               "CONST GRAVITE = 9.81\n"
-              "CONST NOM应用程序 = \"Ma Calculatrice\"\n\n"
+              "CONST NOM_APPLI\$ = \"Ma Calculatrice\"\n\n"
               "Les constantes sont comme des variables, mais :\n"
               "- On les définit une seule fois.\n"
               "- On ne peut pas les modifier ensuite.\n"
@@ -325,7 +326,7 @@ List<Lesson> getFunctionsLessons() {
               "   c'est une nouvelle variable locale qui masque la globale.\n\n"
               "2. Modifier une globale par accident :\n"
               "   Si vous avez x = 10 en global et x = 20 dans un SUB, "
-              "   la globale n'est PAS modifiée (sauf si on utilise BYREF).\n\n"
+              "   la globale n'est PAS modifiée (sauf si elle est déclarée avec DIM SHARED).\n\n"
               "3. Utiliser une variable locale en dehors du SUB :\n"
               "   La variable n'existe pas en dehors du bloc qui l'a créée.\n\n"
               "4. Noms de variables identiques :\n"

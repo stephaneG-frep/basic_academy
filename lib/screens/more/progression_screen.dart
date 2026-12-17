@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/progress_provider.dart';
+import '../../core/constants/app_constants.dart';
+import '../../data/lessons/lessons_data.dart';
 
 class ProgressionScreen extends StatelessWidget {
   const ProgressionScreen({super.key});
@@ -44,7 +46,9 @@ class ProgressionScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: isRetro ? const Color(0xFF33FF33) : cs.onPrimaryContainer,
+                        color: isRetro
+                            ? const Color(0xFF33FF33)
+                            : cs.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -90,9 +94,10 @@ class ProgressionScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            ...List.generate(10, (index) {
+            ...List.generate(LessonsData.levels.length, (index) {
               final completed = progress.getLevelCompletedCount(index);
-              const total = 4;
+              final level = LessonsData.levels[index];
+              final total = level.lessons.length;
               final ratio = total > 0 ? completed / total : 0.0;
 
               return Padding(
@@ -107,19 +112,23 @@ class ProgressionScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Niveau $index',
+                            Expanded(
+                                child: Text(
+                              index < AppConstants.totalLevels
+                                  ? 'Niveau $index — ${level.name}'
+                                  : level.name,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: isRetro ? const Color(0xFF33FF33) : null,
                               ),
-                            ),
+                            )),
                             Text(
                               '$completed / $total',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: isRetro
-                                    ? const Color(0xFF33FF33).withValues(alpha: 0.6)
+                                    ? const Color(0xFF33FF33)
+                                        .withValues(alpha: 0.6)
                                     : cs.onSurface.withValues(alpha: 0.6),
                               ),
                             ),
@@ -231,40 +240,45 @@ class ProgressionScreen extends StatelessWidget {
             Wrap(
               spacing: 12,
               runSpacing: 12,
-              children: _badges.map((badge) {
-                final earned = progress.earnedBadges >= (badge['threshold'] as num);
+              children: AppConstants.badges.map((badge) {
+                final earned = progress.hasBadge(badge.id);
                 return SizedBox(
                   width: 100,
-                  child: Card(
-                    color: isRetro ? const Color(0xFF111111) : null,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        children: [
-                          Icon(
-                            badge['icon'] as IconData,
-                            size: 32,
-                            color: earned
-                                ? (isRetro ? const Color(0xFFFFB000) : cs.tertiary)
-                                : (isRetro
-                                    ? const Color(0xFF33FF33).withValues(alpha: 0.2)
-                                    : cs.onSurface.withValues(alpha: 0.2)),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            badge['name'] as String,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: earned
-                                  ? (isRetro ? const Color(0xFF33FF33) : cs.onSurface)
-                                  : (isRetro
-                                      ? const Color(0xFF33FF33).withValues(alpha: 0.3)
-                                      : cs.onSurface.withValues(alpha: 0.3)),
+                  child: Tooltip(
+                    message: badge.description,
+                    triggerMode: TooltipTriggerMode.tap,
+                    child: Card(
+                      color: isRetro ? const Color(0xFF111111) : null,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          children: [
+                            Opacity(
+                              opacity: earned ? 1 : 0.25,
+                              child: Text(
+                                badge.icon,
+                                style: const TextStyle(fontSize: 28),
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            Text(
+                              badge.name,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: earned
+                                    ? (isRetro
+                                        ? const Color(0xFF33FF33)
+                                        : cs.onSurface)
+                                    : (isRetro
+                                        ? const Color(0xFF33FF33)
+                                            .withValues(alpha: 0.3)
+                                        : cs.onSurface.withValues(alpha: 0.3)),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -293,17 +307,17 @@ class ProgressionScreen extends StatelessWidget {
                   children: [
                     _StatItem(
                       label: '5 min',
-                      value: '${progress.challenges5Min}',
+                      value: '${progress.completedChallenges(5)}',
                       isRetro: isRetro,
                     ),
                     _StatItem(
                       label: '10 min',
-                      value: '${progress.challenges10Min}',
+                      value: '${progress.completedChallenges(10)}',
                       isRetro: isRetro,
                     ),
                     _StatItem(
                       label: '30 min',
-                      value: '${progress.challenges30Min}',
+                      value: '${progress.completedChallenges(30)}',
                       isRetro: isRetro,
                     ),
                   ],
@@ -317,15 +331,6 @@ class ProgressionScreen extends StatelessWidget {
       ),
     );
   }
-
-  static final _badges = [
-    {'name': 'Premier pas', 'icon': Icons.star, 'threshold': 1},
-    {'name': 'Apprenant', 'icon': Icons.school, 'threshold': 5},
-    {'name': 'Pratiquant', 'icon': Icons.fitness_center, 'threshold': 10},
-    {'name': 'Expert', 'icon': Icons.emoji_events, 'threshold': 20},
-    {'name': 'Maître', 'icon': Icons.diamond, 'threshold': 30},
-    {'name': 'Légende', 'icon': Icons.military_tech, 'threshold': 40},
-  ];
 }
 
 class _StatItem extends StatelessWidget {

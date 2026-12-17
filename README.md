@@ -28,40 +28,37 @@ BASIC Academy est une application éducative permettant à quelqu'un qui ne conn
 Dartmouth BASIC → Microsoft BASIC → Commodore → GW-BASIC → QuickBASIC → QBasic → Visual Basic → FreeBASIC
 
 ### Exercices
-- QCM, vrai/faux, compléter le code
-- Trouver l'erreur, prédire le résultat
-- Remettre les lignes dans l'ordre
+49 questions : QCM, vrai/faux, code à compléter, erreur à trouver, résultat à prédire
 
 ### Bug Hunter
-Mode débogage interactif avec 15 niveaux (facile → expert)
+Mode débogage interactif avec 18 niveaux (facile → expert)
 
 ### Challenges
-- 5 minutes (pair/impair, moyenne, palindrome)
-- 10 minutes (calculatrice, pyramide ASCII)
-- 30 minutes (aventure textuelle, Mini RPG)
+16 défis de programmation de 5, 10 ou 30 minutes, avec indices et solution
 
 ### Playground
-Éditeur de code pédagogique avec export en `.bas`
+Éditeur de code avec modèles, sauvegarde locale et export en `.bas`. Il n'exécute pas le code : utilisez FreeBASIC (`fbc -lang qb programme.bas`) ou QB64.
 
 ### 22 Mini-Projects + 4 Grands Projets
 Projets progressifs de Hello World à Mini RPG
 
 ### Documentation Complète
-75+ commandes BASIC documentées hors ligne
+115 commandes BASIC documentées hors ligne
 
 ### Glossaire
 40+ termes de programmation en français
 
 ### Installation
-Guides complets pour Windows, Linux et macOS
+FreeBASIC pour Windows et Linux, QB64 pour macOS
 
 ### Système de Progression
 Badges, scores, progression sauvegardée localement
 
-### 3 Thèmes
+### 4 thèmes
 - **Clair** — Moderne et pédagogique
 - **Sombre** — Optimisé pour la lecture
-- **Retro CRT** — Terminal rétro vert/ambre
+- **Système** — Suit le réglage de l'appareil
+- **Rétro CRT** — Terminal rétro vert/ambre
 
 ---
 
@@ -77,8 +74,10 @@ lib/
 │   │   └── app_constants.dart   # Constantes
 │   ├── routes/
 │   │   └── app_routes.dart      # Routes
-│   └── theme/
-│       └── app_theme.dart       # Thèmes
+│   ├── theme/
+│   │   └── app_theme.dart       # Thèmes
+│   └── utils/
+│       └── lesson_content_parser.dart  # Sépare texte et code
 ├── models/
 │   ├── lesson.dart
 │   ├── exercise.dart
@@ -86,8 +85,7 @@ lib/
 │   ├── challenge.dart
 │   ├── bug_hunter_level.dart
 │   ├── doc_command.dart
-│   ├── glossary_term.dart
-│   └── user_note.dart
+│   └── glossary_term.dart
 ├── data/
 │   ├── lessons/                 # Contenu des leçons
 │   ├── exercises/               # Exercices
@@ -97,7 +95,7 @@ lib/
 │   ├── installation_data.dart   # Guides d'installation
 │   └── user_guide_data.dart     # Mode d'emploi
 ├── services/
-│   └── storage_service.dart     # Hive storage
+│   └── storage_service.dart     # shared_preferences
 ├── providers/
 │   ├── theme_provider.dart
 │   ├── progress_provider.dart
@@ -120,8 +118,7 @@ lib/
 ## 🚀 Installation
 
 ### Prérequis
-- Flutter SDK ≥ 3.2.0
-- Dart SDK ≥ 3.2.0
+- Flutter stable récent (testé avec 3.47)
 - Android Studio ou VS Code (pour le développement)
 - Émulateur Android ou appareil physique
 
@@ -154,39 +151,52 @@ flutter build apk --release
 flutter build appbundle --release
 ```
 
+### Signer l'application
+
+Google Play refuse la clé de debug. Créez votre clé une seule fois, et gardez-en une copie en lieu sûr :
+
+```bash
+keytool -genkey -v -keystore android/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Créez ensuite `android/key.properties` (ignoré par git) :
+
+```properties
+storePassword=...
+keyPassword=...
+keyAlias=upload
+storeFile=upload-keystore.jks
+```
+
 ---
 
 ## 📦 Dépendances
 
-| Package | Version | Usage |
-|---------|---------|-------|
-| flutter | SDK | Framework UI |
-| hive_ce | ^2.8.0 | Stockage local |
-| hive_ce_flutter | ^2.5.0 | Hive Flutter |
-| shared_preferences | ^2.3.3 | Paramètres simples |
-| provider | ^6.1.2 | Gestion d'état |
-| google_fonts | ^6.2.1 | Typographie |
-| path_provider | ^2.1.4 | Chemins fichiers |
-| share_plus | ^10.1.4 | Partage |
-| intl | ^0.19.0 | Formatage |
+| Package | Usage |
+|---------|-------|
+| shared_preferences | Stockage local |
+| provider | Gestion d'état |
+| share_plus | Export des programmes |
+| cupertino_icons | Icônes |
 
 ---
 
 ## 💾 Stockage
 
-L'application utilise **Hive CE** pour le stockage local :
+Tout est enregistré sur l'appareil avec `shared_preferences` :
 
-| Donnée | Clé Hive |
-|--------|----------|
-| Thème | `settings/themeIndex`, `settings/isRetro` |
-| Leçons terminées | `progress/completedLessons` |
-| Exercices réussis | `progress/completedExercises` |
-| Projets terminés | `progress/completedProjects` |
-| Challenges | `progress/completedChallenges` |
-| Badges | `progress/unlockedBadges` |
-| Dernière leçon | `progress/currentLessonId` |
-| Favoris | `favorites/favorites` |
-| Notes | `notes/notes` |
+| Donnée | Clé |
+|--------|-----|
+| Thème | `themeIndex`, `isRetro` |
+| Leçons, exercices, projets, challenges | `progress_completedLessons`, `progress_completedExercises`, `progress_completedProjects`, `progress_completedChallenges` |
+| Bugs trouvés | `progress_foundBugs` |
+| Badges | `progress_unlockedBadges` |
+| Dernière leçon | `progress_currentLessonId` |
+| Favoris | `favorites_list` |
+| Notes | `notes_map` |
+| Programmes du Playground | `programs_map` |
+
+Les leçons sont enregistrées par leur position (`niveau-position`) : ajoutez les nouvelles leçons à la fin d'un niveau pour ne pas décaler la progression existante.
 
 ---
 
@@ -221,7 +231,7 @@ Modifier `lib/core/theme/app_theme.dart` pour ajuster les couleurs et styles.
 - **Hors ligne** : pas de connexion requise
 - **Pas de compte** : tout est stocké localement
 - **Material 3** : design moderne
-- **3 thèmes** : Clair, Sombre, Retro CRT
+- **4 thèmes** : Clair, Sombre, Système, Rétro CRT
 
 ---
 
