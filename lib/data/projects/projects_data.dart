@@ -5,7 +5,7 @@ import '../../models/bug_hunter_level.dart';
 List<Project> getAllProjects() {
   return [
     // ============================
-    // MINI-PROJECTS (22)
+    // MINI-PROJECTS (26)
     // ============================
 
     Project(
@@ -1316,6 +1316,528 @@ List<Project> getAllProjects() {
       order: 22,
     ),
 
+    Project(
+      id: 'mp_23',
+      title: 'Carnet d\'adresses sauvegardé',
+      description: 'Un carnet d\'adresses qui garde ses contacts dans un fichier, même après la fermeture.',
+      difficulty: 'difficile',
+      difficultyLevel: 7,
+      requiredSkills: ['SUB', 'Fichiers', 'DIM SHARED', 'SELECT CASE', 'LINE INPUT'],
+      objective: 'Découper un programme en SUB et conserver les données dans un fichier.',
+      specifications: [
+        'Charger les contacts au démarrage',
+        'Ajouter, afficher, rechercher et supprimer un contact',
+        'Enregistrer après chaque modification',
+        'Fonctionner même si le fichier n\'existe pas encore',
+        'Maximum de 100 contacts',
+      ],
+      steps: [
+        'Déclarer les tableaux avec DIM SHARED pour les utiliser dans les SUB',
+        'Écrire le SUB Sauver : trois lignes par contact',
+        'Écrire le SUB Charger avec DO WHILE NOT EOF(1)',
+        'Ajouter les SUB Ajouter, Afficher, Rechercher et Supprimer',
+        'Relier le tout avec un menu SELECT CASE',
+      ],
+      hint: 'Ouvrir un fichier absent avec FOR INPUT provoque une erreur. L\'ouvrir d\'abord avec FOR APPEND le crée, sans effacer son contenu s\'il existe.',
+      solution: '''
+' CARNET D'ADRESSES SAUVEGARDÉ
+DECLARE SUB Charger ()
+DECLARE SUB Sauver ()
+DECLARE SUB Ajouter ()
+DECLARE SUB Afficher ()
+DECLARE SUB Rechercher ()
+DECLARE SUB Supprimer ()
+
+DIM SHARED noms\$(100), tels\$(100), emails\$(100)
+DIM SHARED nb, fichier\$
+
+fichier\$ = "contacts.txt"
+CALL Charger
+PRINT nb; "contact(s) chargé(s)"
+
+DO
+    PRINT
+    PRINT "=== CARNET D'ADRESSES ==="
+    PRINT "1 - Ajouter"
+    PRINT "2 - Afficher tout"
+    PRINT "3 - Rechercher"
+    PRINT "4 - Supprimer"
+    PRINT "5 - Quitter"
+    INPUT "Choix : ", choix
+    SELECT CASE choix
+        CASE 1
+            CALL Ajouter
+        CASE 2
+            CALL Afficher
+        CASE 3
+            CALL Rechercher
+        CASE 4
+            CALL Supprimer
+        CASE 5
+            PRINT "Au revoir !"
+        CASE ELSE
+            PRINT "Choix invalide"
+    END SELECT
+LOOP UNTIL choix = 5
+END
+
+SUB Charger
+    ' APPEND crée le fichier s'il n'existe pas encore
+    OPEN fichier\$ FOR APPEND AS #1
+    CLOSE #1
+    nb = 0
+    OPEN fichier\$ FOR INPUT AS #1
+    DO WHILE NOT EOF(1) AND nb < 100
+        nb = nb + 1
+        LINE INPUT #1, noms\$(nb)
+        LINE INPUT #1, tels\$(nb)
+        LINE INPUT #1, emails\$(nb)
+    LOOP
+    CLOSE #1
+END SUB
+
+SUB Sauver
+    OPEN fichier\$ FOR OUTPUT AS #1
+    FOR i = 1 TO nb
+        PRINT #1, noms\$(i)
+        PRINT #1, tels\$(i)
+        PRINT #1, emails\$(i)
+    NEXT i
+    CLOSE #1
+END SUB
+
+SUB Ajouter
+    IF nb >= 100 THEN
+        PRINT "Carnet plein !"
+        EXIT SUB
+    END IF
+    LINE INPUT "Nom : "; n\$
+    IF n\$ = "" THEN
+        PRINT "Le nom est obligatoire."
+        EXIT SUB
+    END IF
+    nb = nb + 1
+    noms\$(nb) = n\$
+    LINE INPUT "Téléphone : "; tels\$(nb)
+    LINE INPUT "Email : "; emails\$(nb)
+    CALL Sauver
+    PRINT "Contact enregistré !"
+END SUB
+
+SUB Afficher
+    IF nb = 0 THEN PRINT "Aucun contact."
+    FOR i = 1 TO nb
+        PRINT i; "- "; noms\$(i); " | "; tels\$(i); " | "; emails\$(i)
+    NEXT i
+END SUB
+
+SUB Rechercher
+    LINE INPUT "Nom (ou début du nom) : "; r\$
+    trouves = 0
+    FOR i = 1 TO nb
+        IF UCASE\$(LEFT\$(noms\$(i), LEN(r\$))) = UCASE\$(r\$) THEN
+            PRINT i; "- "; noms\$(i); " | "; tels\$(i); " | "; emails\$(i)
+            trouves = trouves + 1
+        END IF
+    NEXT i
+    PRINT trouves; "résultat(s)"
+END SUB
+
+SUB Supprimer
+    CALL Afficher
+    IF nb = 0 THEN EXIT SUB
+    INPUT "Numéro à supprimer (0 pour annuler) : ", num
+    num = INT(num)
+    IF num < 1 OR num > nb THEN
+        PRINT "Rien n'a été supprimé."
+        EXIT SUB
+    END IF
+    FOR i = num TO nb - 1
+        noms\$(i) = noms\$(i + 1)
+        tels\$(i) = tels\$(i + 1)
+        emails\$(i) = emails\$(i + 1)
+    NEXT i
+    nb = nb - 1
+    CALL Sauver
+    PRINT "Contact supprimé."
+END SUB''',
+      explanation: 'Chaque SUB a un seul rôle. Les tableaux sont partagés avec DIM SHARED, sinon chaque SUB aurait ses propres variables vides. Chaque champ occupe une ligne du fichier : avec LINE INPUT, un nom peut contenir une virgule ou des guillemets. Pour supprimer un contact, on décale les suivants d\'une case, puis on réécrit le fichier.',
+      improvements: [
+        'Modifier un contact existant',
+        'Trier les contacts par ordre alphabétique',
+        'Demander une confirmation avant de supprimer',
+        'Exporter la liste dans un second fichier',
+      ],
+      order: 23,
+    ),
+
+    Project(
+      id: 'mp_24',
+      title: 'Bibliothèque de fonctions mathématiques',
+      description: 'Cinq fonctions réutilisables : PGCD, PPCM, nombre premier, factorielle et somme des chiffres.',
+      difficulty: 'moyen',
+      difficultyLevel: 6,
+      requiredSkills: ['FUNCTION', 'DECLARE', 'MOD', 'Boucles', 'Récursion'],
+      objective: 'Écrire des fonctions qui renvoient un résultat et les réutiliser dans un programme.',
+      specifications: [
+        'Une FUNCTION par calcul',
+        'Un menu pour essayer chaque fonction',
+        'Le PPCM réutilise le PGCD',
+        'Refuser les factorielles trop grandes',
+        'Accepter les nombres négatifs pour le PGCD et le PPCM',
+      ],
+      steps: [
+        'Déclarer chaque fonction avec DECLARE FUNCTION',
+        'Écrire Pgcd avec l\'algorithme d\'Euclide',
+        'En déduire Ppcm',
+        'Écrire EstPremier en testant les diviseurs un à un',
+        'Écrire Factorielle (récursive) et SommeChiffres',
+        'Ajouter le menu',
+      ],
+      hint: 'PGCD : tant que le second nombre n\'est pas nul, remplacez le couple (u, v) par (v, u MOD v).',
+      solution: '''
+' BIBLIOTHÈQUE DE FONCTIONS MATHÉMATIQUES
+' DEFLNG : toutes les variables sont des entiers longs
+DEFLNG A-Z
+DECLARE FUNCTION Pgcd (a, b)
+DECLARE FUNCTION Ppcm (a, b)
+DECLARE FUNCTION EstPremier (n)
+DECLARE FUNCTION Factorielle (n)
+DECLARE FUNCTION SommeChiffres (n)
+
+DO
+    PRINT
+    PRINT "=== OUTILS MATHÉMATIQUES ==="
+    PRINT "1 - PGCD et PPCM"
+    PRINT "2 - Nombre premier"
+    PRINT "3 - Factorielle"
+    PRINT "4 - Somme des chiffres"
+    PRINT "5 - Quitter"
+    INPUT "Choix : ", choix
+    SELECT CASE choix
+        CASE 1
+            INPUT "Premier nombre : ", x
+            INPUT "Deuxième nombre : ", y
+            PRINT "PGCD :"; Pgcd(x, y)
+            PRINT "PPCM :"; Ppcm(x, y)
+        CASE 2
+            INPUT "Nombre : ", x
+            IF EstPremier(x) THEN
+                PRINT x; "est premier"
+            ELSE
+                PRINT x; "n'est pas premier"
+            END IF
+        CASE 3
+            INPUT "Nombre (0 à 12) : ", x
+            IF x < 0 OR x > 12 THEN
+                PRINT "Le nombre doit être entre 0 et 12."
+            ELSE
+                PRINT "Factorielle :"; Factorielle(x)
+            END IF
+        CASE 4
+            INPUT "Nombre : ", x
+            PRINT "Somme des chiffres :"; SommeChiffres(x)
+        CASE 5
+            PRINT "Au revoir !"
+        CASE ELSE
+            PRINT "Choix invalide"
+    END SELECT
+LOOP UNTIL choix = 5
+END
+
+FUNCTION Pgcd (a, b)
+    ' On copie a et b pour ne pas modifier les variables d'origine
+    u = ABS(a)
+    v = ABS(b)
+    DO WHILE v <> 0
+        reste = u MOD v
+        u = v
+        v = reste
+    LOOP
+    Pgcd = u
+END FUNCTION
+
+FUNCTION Ppcm (a, b)
+    IF a = 0 OR b = 0 THEN
+        Ppcm = 0
+    ELSE
+        Ppcm = ABS(a) \\ Pgcd(a, b) * ABS(b)
+    END IF
+END FUNCTION
+
+FUNCTION EstPremier (n)
+    EstPremier = 0
+    IF n < 2 THEN EXIT FUNCTION
+    d = 2
+    DO WHILE d <= n \\ d
+        IF n MOD d = 0 THEN EXIT FUNCTION
+        d = d + 1
+    LOOP
+    EstPremier = -1
+END FUNCTION
+
+FUNCTION Factorielle (n)
+    IF n <= 1 THEN
+        Factorielle = 1
+    ELSE
+        Factorielle = n * Factorielle(n - 1)
+    END IF
+END FUNCTION
+
+FUNCTION SommeChiffres (n)
+    r = ABS(n)
+    total = 0
+    DO WHILE r > 0
+        total = total + r MOD 10
+        r = r \\ 10
+    LOOP
+    SommeChiffres = total
+END FUNCTION''',
+      explanation: 'Une fonction renvoie sa valeur en l\'affectant à son propre nom : Pgcd = u. Les paramètres sont passés par référence : Pgcd travaille donc sur des copies (u et v), sinon elle modifierait les nombres saisis. EstPremier s\'arrête quand d dépasse la racine de n, car un diviseur plus grand aurait forcément un partenaire plus petit, déjà testé. Un entier long ne dépasse pas 2 147 483 647 : la factorielle de 13 n\'y tient plus.',
+      improvements: [
+        'Ajouter une fonction Puissance',
+        'Afficher tous les nombres premiers jusqu\'à N',
+        'Simplifier une fraction avec Pgcd',
+        'Décomposer un nombre en facteurs premiers',
+      ],
+      order: 24,
+    ),
+
+    Project(
+      id: 'mp_25',
+      title: 'Le pendu',
+      description: 'Deviner un mot lettre par lettre avant que le dessin soit terminé.',
+      difficulty: 'difficile',
+      difficultyLevel: 6,
+      requiredSkills: ['DATA', 'READ', 'GOSUB', 'MID\$', 'INSTR'],
+      objective: 'Stocker une liste de mots avec DATA et manipuler des chaînes caractère par caractère.',
+      specifications: [
+        'Mot choisi au hasard parmi 12',
+        'Affichage du mot masqué et des lettres proposées',
+        'Partie perdue à la sixième erreur',
+        'Dessin qui progresse à chaque erreur',
+        'Refus des lettres déjà proposées',
+        'Possibilité de rejouer',
+      ],
+      steps: [
+        'Placer les mots dans des lignes DATA, précédés de leur nombre',
+        'Tirer un numéro N, puis lire N mots avec READ',
+        'Mémoriser les lettres proposées dans DEJA\$',
+        'Afficher chaque lettre du mot si elle est dans DEJA\$, sinon un tiret',
+        'Dessiner le pendu selon le nombre de fautes',
+        'Tester la victoire et la défaite',
+      ],
+      hint: 'INSTR(DEJA\$, C\$) renvoie 0 quand la lettre C\$ n\'a pas encore été proposée.',
+      solution: '''
+10 RANDOMIZE TIMER
+20 PRINT "=== LE PENDU ==="
+30 RESTORE
+40 READ NB
+50 N = INT(RND * NB) + 1
+60 FOR I = 1 TO N
+70 READ MOT\$
+80 NEXT I
+90 DEJA\$ = ""
+100 FAUTES = 0
+110 GOSUB 400
+120 GOSUB 600
+130 IF RESTE = 0 THEN PRINT "Bravo, vous avez trouvé !" : GOTO 300
+140 IF FAUTES = 6 THEN PRINT "Perdu ! Le mot était "; MOT\$ : GOTO 300
+150 INPUT "Votre lettre : ", LETTRE\$
+160 LETTRE\$ = UCASE\$(LEFT\$(LETTRE\$, 1))
+170 IF LETTRE\$ < "A" OR LETTRE\$ > "Z" THEN PRINT "Entrez une lettre de A à Z" : GOTO 150
+180 IF INSTR(DEJA\$, LETTRE\$) > 0 THEN PRINT "Lettre déjà proposée" : GOTO 150
+190 DEJA\$ = DEJA\$ + LETTRE\$
+200 IF INSTR(MOT\$, LETTRE\$) = 0 THEN PRINT "Raté !" : FAUTES = FAUTES + 1
+210 GOTO 110
+300 INPUT "Rejouer (O/N) ? ", REP\$
+310 IF UCASE\$(LEFT\$(REP\$, 1)) = "O" THEN GOTO 30
+320 END
+400 REM --- Dessin du pendu ---
+410 PRINT "  +---+"
+420 IF FAUTES >= 1 THEN PRINT "  |   O" ELSE PRINT "  |"
+430 PRINT "  |  ";
+440 IF FAUTES >= 3 THEN PRINT "/"; ELSE PRINT " ";
+450 IF FAUTES >= 2 THEN PRINT "|";
+460 IF FAUTES >= 4 THEN PRINT "\\";
+470 PRINT
+480 PRINT "  |  ";
+490 IF FAUTES >= 5 THEN PRINT "/ ";
+500 IF FAUTES >= 6 THEN PRINT "\\";
+510 PRINT
+520 PRINT "======="
+530 RETURN
+600 REM --- Mot masqué ---
+610 RESTE = 0
+620 FOR I = 1 TO LEN(MOT\$)
+630 C\$ = MID\$(MOT\$, I, 1)
+640 IF INSTR(DEJA\$, C\$) > 0 THEN PRINT C\$; " "; ELSE PRINT "_ "; : RESTE = RESTE + 1
+650 NEXT I
+660 PRINT
+670 PRINT "Lettres proposées : "; DEJA\$
+680 RETURN
+900 DATA 12
+910 DATA "ORDINATEUR", "CLAVIER", "SOURIS", "VARIABLE"
+920 DATA "BOUCLE", "TABLEAU", "FONCTION", "PROGRAMME"
+930 DATA "FICHIER", "CONDITION", "MEMOIRE", "LANGAGE"''',
+      explanation: 'READ lit les mots dans l\'ordre : en lire N revient à choisir le N-ième. RESTORE revient au début de la liste pour chaque partie. Le sous-programme 600 affiche le mot et compte les lettres manquantes dans RESTE : quand RESTE vaut 0, la partie est gagnée. Les mots sont sans accents, car seules les lettres de A à Z sont acceptées.',
+      improvements: [
+        'Ajouter vos propres mots (et modifier le nombre ligne 900)',
+        'Choisir un thème ou une longueur de mot',
+        'Autoriser la saisie du mot entier',
+        'Compter les victoires et les défaites',
+      ],
+      order: 25,
+    ),
+
+    Project(
+      id: 'mp_26',
+      title: 'Quiz avec meilleurs scores',
+      description: 'Un quiz dont les cinq meilleurs scores sont conservés dans un fichier.',
+      difficulty: 'difficile',
+      difficultyLevel: 7,
+      requiredSkills: ['DATA', 'READ', 'RESTORE', 'SUB', 'Fichiers'],
+      objective: 'Combiner des données intégrées au programme (DATA) et des données enregistrées (fichier).',
+      specifications: [
+        '5 questions à 3 réponses',
+        'Score affiché à la fin',
+        'Nom du joueur demandé',
+        'Classement des 5 meilleurs scores',
+        'Scores conservés dans scores.txt',
+      ],
+      steps: [
+        'Écrire les questions en DATA, précédées de leur nombre',
+        'Lire et poser chaque question dans une boucle FOR',
+        'Insérer le score à la bonne place du classement',
+        'Enregistrer les scores dans un fichier',
+        'Charger les scores au démarrage',
+      ],
+      hint: 'Pour insérer un score, partez du bas du classement et décalez les scores plus faibles d\'une case.',
+      solution: '''
+' QUIZ AVEC MEILLEURS SCORES
+DECLARE SUB ChargerScores ()
+DECLARE SUB SauverScores ()
+DECLARE SUB AfficherScores ()
+DECLARE SUB ClasserScore (joueur\$, points)
+DECLARE SUB Jouer ()
+
+' 5 scores affichés, plus une case pour le dernier décalage
+DIM SHARED noms\$(6), scores(6)
+DIM SHARED nb
+
+CALL ChargerScores
+DO
+    PRINT
+    PRINT "=== QUIZ BASIC ==="
+    PRINT "1 - Jouer"
+    PRINT "2 - Meilleurs scores"
+    PRINT "3 - Quitter"
+    INPUT "Choix : ", choix
+    SELECT CASE choix
+        CASE 1
+            CALL Jouer
+        CASE 2
+            CALL AfficherScores
+        CASE 3
+            PRINT "À bientôt !"
+        CASE ELSE
+            PRINT "Choix invalide"
+    END SELECT
+LOOP UNTIL choix = 3
+END
+
+' Nombre de questions, puis : question, 3 réponses, bonne réponse
+DATA 5
+DATA "Quelle commande affiche du texte ?", "INPUT", "PRINT", "DIM", 2
+DATA "En quelle année BASIC est-il né ?", "1964", "1984", "1991", 1
+DATA "Que vaut 17 MOD 5 ?", "3", "12", "2", 3
+DATA "Quelle commande déclare un tableau ?", "FOR", "DIM", "READ", 2
+DATA "Quelle fonction donne la longueur d'un texte ?", "LEN", "VAL", "INT", 1
+
+SUB Jouer
+    points = 0
+    RESTORE
+    READ total
+    FOR q = 1 TO total
+        READ question\$, r1\$, r2\$, r3\$, bonne
+        PRINT
+        PRINT "Question"; q; ": "; question\$
+        PRINT "1) "; r1\$
+        PRINT "2) "; r2\$
+        PRINT "3) "; r3\$
+        INPUT "Réponse : ", reponse
+        IF reponse = bonne THEN
+            PRINT "Exact !"
+            points = points + 1
+        ELSE
+            PRINT "Non, c'était la réponse"; bonne
+        END IF
+    NEXT q
+    PRINT
+    PRINT "Score :"; points; "sur"; total
+    LINE INPUT "Votre nom : "; joueur\$
+    IF joueur\$ = "" THEN joueur\$ = "Anonyme"
+    CALL ClasserScore(joueur\$, points)
+    CALL SauverScores
+    CALL AfficherScores
+END SUB
+
+SUB ClasserScore (joueur\$, points)
+    ' On part du bas et on décale les scores plus faibles
+    p = nb + 1
+    DO WHILE p > 1
+        IF scores(p - 1) >= points THEN EXIT DO
+        noms\$(p) = noms\$(p - 1)
+        scores(p) = scores(p - 1)
+        p = p - 1
+    LOOP
+    noms\$(p) = joueur\$
+    scores(p) = points
+    IF nb < 5 THEN nb = nb + 1
+END SUB
+
+SUB AfficherScores
+    PRINT
+    PRINT "--- MEILLEURS SCORES ---"
+    IF nb = 0 THEN PRINT "Aucun score pour le moment."
+    FOR i = 1 TO nb
+        PRINT i; "- "; noms\$(i); " :"; scores(i)
+    NEXT i
+END SUB
+
+SUB ChargerScores
+    ' APPEND crée le fichier s'il n'existe pas encore
+    OPEN "scores.txt" FOR APPEND AS #1
+    CLOSE #1
+    nb = 0
+    OPEN "scores.txt" FOR INPUT AS #1
+    DO WHILE NOT EOF(1) AND nb < 5
+        nb = nb + 1
+        LINE INPUT #1, noms\$(nb)
+        LINE INPUT #1, valeur\$
+        scores(nb) = VAL(valeur\$)
+    LOOP
+    CLOSE #1
+END SUB
+
+SUB SauverScores
+    OPEN "scores.txt" FOR OUTPUT AS #1
+    FOR i = 1 TO nb
+        PRINT #1, noms\$(i)
+        PRINT #1, scores(i)
+    NEXT i
+    CLOSE #1
+END SUB''',
+      explanation: 'Les questions ne changent pas : elles sont dans le programme, avec DATA. Les scores changent à chaque partie : ils sont dans un fichier. RESTORE permet de rejouer en relisant les questions depuis le début. Les tableaux ont une sixième case, qui reçoit le score éjecté du classement.',
+      improvements: [
+        'Ajouter vos questions (et modifier le premier DATA)',
+        'Poser les questions dans un ordre aléatoire',
+        'Proposer plusieurs thèmes',
+        'Limiter le temps de réponse avec TIMER',
+      ],
+      order: 26,
+    ),
+
     // ============================
     // GRAND PROJECTS (4)
     // ============================
@@ -1438,7 +1960,7 @@ List<Project> getAllProjects() {
         'Interface graphique',
       ],
       isGrandProject: true,
-      order: 23,
+      order: 27,
     ),
 
     Project(
@@ -1537,7 +2059,7 @@ List<Project> getAllProjects() {
         'Comparaison mois par mois',
       ],
       isGrandProject: true,
-      order: 24,
+      order: 28,
     ),
 
     Project(
@@ -1678,7 +2200,7 @@ List<Project> getAllProjects() {
         'Musiques et sons',
       ],
       isGrandProject: true,
-      order: 25,
+      order: 29,
     ),
 
     Project(
@@ -1855,7 +2377,7 @@ List<Project> getAllProjects() {
         'Marché entre joueurs',
       ],
       isGrandProject: true,
-      order: 26,
+      order: 30,
     ),
   ];
 }

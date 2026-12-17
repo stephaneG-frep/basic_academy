@@ -13,6 +13,10 @@ void expectUnique(Iterable<String> ids) =>
 /// réservés d'un programme BASIC numéroté.
 void expectValidProgram(String id, String code) {
   final lines = code.split('\n');
+  if (!RegExp(r'^\d').hasMatch(code)) {
+    expectValidStructuredProgram(id, lines);
+    return;
+  }
   final numbers = <int>[];
   for (final line in lines) {
     final match = RegExp(r'^(\d+) \S').firstMatch(line);
@@ -41,6 +45,48 @@ void expectValidProgram(String id, String code) {
       reason: '$id : mot réservé utilisé comme variable « $line »',
     );
   }
+}
+
+/// Vérifie un programme sans numéros de ligne : guillemets, blocs fermés dans
+/// l'ordre, et SUB/FUNCTION déclarés, définis et appelés.
+void expectValidStructuredProgram(String id, List<String> lines) {
+  final open = <String>[];
+  final declared = <String>{};
+  final defined = <String>{};
+  void close(String block, String line) {
+    expect(open, isNotEmpty, reason: '$id : bloc non ouvert « $line »');
+    expect(open.removeLast(), block, reason: '$id : « $line »');
+  }
+
+  for (final raw in lines) {
+    final line = raw.trim();
+    if (line.startsWith("'")) continue;
+    expect('"'.allMatches(line).length.isEven, isTrue,
+        reason: '$id : guillemet manquant « $line »');
+    final words = line.split(RegExp(r'[ (]+'));
+    switch (words.first) {
+      case 'DECLARE':
+        declared.add(words[2]);
+      case 'SUB' || 'FUNCTION':
+        expect(open, isEmpty, reason: '$id : « $line » dans un bloc');
+        defined.add(words[1]);
+        open.add(words.first);
+      case 'DO' || 'FOR' || 'SELECT':
+        open.add(words.first);
+      case 'IF' when line.endsWith('THEN'):
+        open.add('IF');
+      case 'LOOP':
+        close('DO', line);
+      case 'NEXT':
+        close('FOR', line);
+      case 'END' when words.length > 1:
+        close(words[1], line);
+      case 'CALL':
+        expect(declared, contains(words[1]), reason: '$id : « $line »');
+    }
+  }
+  expect(open, isEmpty, reason: '$id : blocs non fermés');
+  expect(defined, declared, reason: '$id : DECLARE et définitions');
 }
 
 void main() {

@@ -119,7 +119,7 @@ List<Lesson> getLoopsLessons() {
       tags: const ['WHILE', 'boucle', 'condition', 'répétition'],
       sections: [
         LessonSection(
-          title: "WHEN : répéter sans connaître le nombre de fois",
+          title: "WHILE : répéter sans connaître le nombre de fois",
           content:
               "La boucle WHILE est différente de FOR : elle répète des instructions TANT QU'UNE "
               "CONDITION EST VRAIE. On ne sait pas à l'avance combien de fois elle s'exécutera.\n\n"
@@ -423,6 +423,127 @@ List<Lesson> getLoopsLessons() {
               "1. Affiche une multiplication de 1 à 5 en grille (tableau de multiplication).\n"
               "2. Affiche un triangle de nombres (1, 12, 123, 1234, 12345).\n"
               "3. Cherche les combinaisons gagnantes d'un loto simple (6 numéros sur 49).",
+        ),
+      ],
+    ),
+    Lesson(
+      id: 'loop_05',
+      title: 'Numéros de ligne, GOTO et GOSUB',
+      subtitle: 'Lire et écrire les programmes BASIC numérotés',
+      level: 3,
+      order: 5,
+      category: 'Boucles',
+      tags: const ['GOTO', 'GOSUB', 'RETURN', 'numéros de ligne'],
+      sections: [
+        LessonSection(
+          title: 'Pourquoi des numéros devant les lignes ?',
+          content:
+              'Dans les premiers BASIC, chaque ligne commençait par un numéro. Il servait à ranger les lignes dans l\'ordre et à les désigner.\n'
+              '\n'
+              '10 PRINT "Bonjour"\n'
+              '20 PRINT "Au revoir"\n'
+              '30 END\n'
+              '\n'
+              'On compte de 10 en 10 pour garder de la place : si vous oubliez une ligne, vous pouvez l\'insérer avec le numéro 15.\n'
+              '\n'
+              'Les BASIC modernes n\'ont plus besoin de numéros. Mais beaucoup de projets de cette application les utilisent, comme les programmes d\'époque. Avec FreeBASIC, compilez-les avec l\'option -lang qb.',
+        ),
+        LessonSection(
+          title: 'GOTO : sauter à une ligne',
+          content:
+              'GOTO envoie le programme à la ligne indiquée. Il continue ensuite à partir de là.\n'
+              '\n'
+              '10 INPUT "Mot de passe : ", M\$\n'
+              '20 IF M\$ = "basic" THEN GOTO 50\n'
+              '30 PRINT "Incorrect, recommencez."\n'
+              '40 GOTO 10\n'
+              '50 PRINT "Bienvenue !"\n'
+              '60 END\n'
+              '\n'
+              'Tant que le mot de passe est faux, la ligne 40 renvoie à la ligne 10. Quand il est juste, la ligne 20 saute directement à la ligne 50.',
+        ),
+        LessonSection(
+          title: 'GOSUB et RETURN : aller et revenir',
+          content:
+              'L\'instruction GOSUB saute aussi à une ligne, mais elle retient d\'où elle vient. RETURN revient juste après le GOSUB.\n'
+              '\n'
+              '10 PRINT "Début"\n'
+              '20 GOSUB 100\n'
+              '30 PRINT "Milieu"\n'
+              '40 GOSUB 100\n'
+              '50 PRINT "Fin"\n'
+              '60 END\n'
+              '100 PRINT "----------"\n'
+              '110 RETURN\n'
+              '\n'
+              'Ce programme affiche :\n'
+              'Début\n'
+              '----------\n'
+              'Milieu\n'
+              '----------\n'
+              'Fin\n'
+              '\n'
+              'Les lignes 100 et 110 forment un sous-programme : écrites une seule fois, utilisées deux fois.',
+        ),
+        LessonSection(
+          title: 'Exemple : un menu avec des sous-programmes',
+          content:
+              'C\'est la structure de la plupart des projets numérotés de l\'application :\n'
+              '\n'
+              '10 PRINT "1 - Dire bonjour"\n'
+              '20 PRINT "2 - Calculer un carré"\n'
+              '30 PRINT "3 - Quitter"\n'
+              '40 INPUT "Choix : ", C\n'
+              '50 IF C = 1 THEN GOSUB 200\n'
+              '60 IF C = 2 THEN GOSUB 300\n'
+              '70 IF C = 3 THEN END\n'
+              '80 GOTO 10\n'
+              '200 INPUT "Votre nom : ", N\$\n'
+              '210 PRINT "Bonjour "; N\$\n'
+              '220 RETURN\n'
+              '300 INPUT "Nombre : ", X\n'
+              '310 PRINT "Son carré vaut"; X * X\n'
+              '320 RETURN\n'
+              '\n'
+              'Pour lire un tel programme, commencez par le menu (lignes 10 à 80), puis suivez chaque GOSUB jusqu\'à son RETURN.',
+        ),
+        LessonSection(
+          title: 'GOTO ou boucle ?',
+          content:
+              'Trop de GOTO rendent un programme difficile à suivre : on parle de « code spaghetti ». Quand une boucle convient, préférez-la.\n'
+              '\n'
+              'Avec GOTO :\n'
+              '10 LET I = 1\n'
+              '20 PRINT I\n'
+              '30 LET I = I + 1\n'
+              '40 IF I <= 5 THEN GOTO 20\n'
+              '\n'
+              'Avec FOR, le même résultat est plus clair :\n'
+              '10 FOR I = 1 TO 5\n'
+              '20 PRINT I\n'
+              '30 NEXT I\n'
+              '\n'
+              'De même, les SUB et les FUNCTION remplacent GOSUB dans les programmes modernes. Vous les verrez au niveau 5.',
+        ),
+        LessonSection(
+          title: 'Erreurs courantes avec GOTO et GOSUB',
+          content:
+              '1. Oublier END avant les sous-programmes :\n'
+              '   Le programme continue tout droit, exécute le sous-programme, puis s\'arrête sur RETURN avec l\'erreur « RETURN without GOSUB ».\n'
+              '\n'
+              '2. Oublier RETURN :\n'
+              '   Le programme ne revient pas et exécute les lignes suivantes.\n'
+              '\n'
+              '3. Sortir d\'un sous-programme avec GOTO :\n'
+              '   BASIC attend toujours le RETURN. Utilisez RETURN pour sortir.\n'
+              '\n'
+              '4. Sauter vers une ligne qui n\'existe pas :\n'
+              '   Vérifiez vos GOTO et GOSUB quand vous renumérotez un programme.',
+          exercise:
+              'Créez un programme numéroté qui :\n'
+              '1. Redemande un nombre tant qu\'il n\'est pas compris entre 1 et 10.\n'
+              '2. Affiche un cadre autour d\'un titre avec un sous-programme appelé par GOSUB.\n'
+              '3. Propose un menu de trois choix, avec un sous-programme par choix.',
         ),
       ],
     ),

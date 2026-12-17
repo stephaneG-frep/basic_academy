@@ -192,7 +192,7 @@ List<Lesson> getAdvancedLessons() {
               "Si le problème est naturellement récursif, la récursion est plus élégante.",
         ),
         LessonSection(
-          title: "Réursion et boucles : comparaison",
+          title: "Récursion et boucles : comparaison",
           content:
               "' Factoriel avec boucle (plus efficace)\n"
               "FUNCTION FactorielBoucle(n)\n"

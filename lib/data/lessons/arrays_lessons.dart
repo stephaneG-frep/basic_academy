@@ -348,5 +348,119 @@ List<Lesson> getArraysLessons() {
         ),
       ],
     ),
+    Lesson(
+      id: 'arr_04',
+      title: 'DATA, READ et RESTORE',
+      subtitle: 'Intégrer des listes de données dans un programme',
+      level: 4,
+      order: 4,
+      category: 'Tableaux',
+      tags: const ['DATA', 'READ', 'RESTORE', 'données'],
+      sections: [
+        LessonSection(
+          title: 'Pourquoi DATA ?',
+          content:
+              'Pour remplir un tableau avec des valeurs connues d\'avance, on peut écrire une affectation par case. C\'est long :\n'
+              '\n'
+              '10 DIM J\$(7)\n'
+              '20 LET J\$(1) = "Lundi"\n'
+              '30 LET J\$(2) = "Mardi"\n'
+              '40 LET J\$(3) = "Mercredi"\n'
+              '\n'
+              'DATA permet de ranger toutes les valeurs dans une liste, et READ de les lire une par une. Le programme devient plus court et les données sont faciles à modifier.',
+        ),
+        LessonSection(
+          title: 'Lire une liste avec READ',
+          content:
+              'Chaque READ prend la valeur suivante de la liste DATA :\n'
+              '\n'
+              '10 READ A\n'
+              '20 READ B\n'
+              '30 PRINT A + B\n'
+              '40 END\n'
+              '50 DATA 12, 30\n'
+              '\n'
+              'Ce programme affiche 42 : A reçoit 12, puis B reçoit 30.\n'
+              '\n'
+              'Les lignes DATA peuvent être placées n\'importe où, souvent à la fin. BASIC ne les exécute pas : il les met bout à bout, comme une seule longue liste.',
+        ),
+        LessonSection(
+          title: 'Remplir un tableau',
+          content:
+              'READ devient vraiment utile avec une boucle :\n'
+              '\n'
+              '10 DIM J\$(7)\n'
+              '20 FOR I = 1 TO 7\n'
+              '30 READ J\$(I)\n'
+              '40 NEXT I\n'
+              '50 INPUT "Numéro du jour (1 à 7) : ", N\n'
+              '60 IF N >= 1 AND N <= 7 THEN PRINT J\$(N)\n'
+              '70 END\n'
+              '100 DATA "Lundi", "Mardi", "Mercredi", "Jeudi"\n'
+              '110 DATA "Vendredi", "Samedi", "Dimanche"\n'
+              '\n'
+              'Les guillemets sont obligatoires si un texte contient une virgule ou deux-points. Les mettre partout est une bonne habitude.',
+        ),
+        LessonSection(
+          title: 'Mélanger textes et nombres',
+          content:
+              'On peut alterner les types, à condition de lire dans le même ordre :\n'
+              '\n'
+              '10 READ NB\n'
+              '20 FOR I = 1 TO NB\n'
+              '30 READ P\$\n'
+              '40 READ H\n'
+              '50 PRINT P\$; " :"; H; "habitants"\n'
+              '60 NEXT I\n'
+              '70 END\n'
+              '100 DATA 3\n'
+              '110 DATA "Village A", 850\n'
+              '120 DATA "Village B", 1200\n'
+              '130 DATA "Village C", 430\n'
+              '\n'
+              'La première valeur indique combien d\'éléments suivent. Pour en ajouter un, il suffit d\'une ligne DATA de plus et de changer ce nombre.',
+        ),
+        LessonSection(
+          title: 'RESTORE : recommencer la lecture',
+          content:
+              'Après le dernier READ, la liste est épuisée. RESTORE revient au début :\n'
+              '\n'
+              '10 FOR T = 1 TO 2\n'
+              '20 RESTORE\n'
+              '30 FOR I = 1 TO 3\n'
+              '40 READ M\$\n'
+              '50 PRINT M\$; " ";\n'
+              '60 NEXT I\n'
+              '70 PRINT\n'
+              '80 NEXT T\n'
+              '90 END\n'
+              '100 DATA "un", "deux", "trois"\n'
+              '\n'
+              'Ce programme affiche deux fois : un deux trois\n'
+              '\n'
+              'On peut aussi écrire RESTORE 100 pour reprendre la lecture à partir de la ligne 100. C\'est pratique quand le programme contient plusieurs listes.',
+        ),
+        LessonSection(
+          title: 'Erreurs courantes avec DATA',
+          content:
+              '1. Lire plus de valeurs qu\'il n\'y en a :\n'
+              '   BASIC signale « Out of DATA ». Comptez vos valeurs ou utilisez RESTORE.\n'
+              '\n'
+              '2. Lire un texte dans une variable numérique :\n'
+              '   L\'ordre des READ doit correspondre à celui des DATA.\n'
+              '\n'
+              '3. Oublier une virgule entre deux valeurs :\n'
+              '   BASIC voit alors une seule valeur.\n'
+              '\n'
+              '4. Vouloir enregistrer avec DATA :\n'
+              '   Ces valeurs font partie du programme et ne changent pas. Pour garder des résultats, utilisez un fichier (niveau 7).',
+          exercise:
+              'Créez un programme qui :\n'
+              '1. Lit les 12 mois de l\'année dans un tableau et affiche celui choisi.\n'
+              '2. Lit 5 notes et calcule leur moyenne.\n'
+              '3. Lit des mots français avec leur traduction anglaise et interroge l\'utilisateur.',
+        ),
+      ],
+    ),
   ];
 }

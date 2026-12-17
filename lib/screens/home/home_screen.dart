@@ -127,54 +127,62 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Card(
               color: isRetro ? const Color(0xFF111111) : null,
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: isRetro
-                      ? const Color(0xFF33FF33).withValues(alpha: 0.2)
-                      : cs.primaryContainer,
-                  child: Icon(
-                    Icons.play_arrow,
-                    color: isRetro ? const Color(0xFF33FF33) : cs.primary,
-                  ),
-                ),
-                title: Text(
-                  nextLesson?.title ?? 'Parcours terminé, bravo !',
-                  style: TextStyle(
-                    color: isRetro ? const Color(0xFF33FF33) : null,
-                  ),
-                ),
-                subtitle: Text(
-                  nextLesson == null
-                      ? 'Revoyez les leçons quand vous voulez'
-                      : 'Niveau ${nextLesson.level} - Leçon ${nextLesson.order}',
-                  style: TextStyle(
-                    color: isRetro
-                        ? const Color(0xFF33FF33).withValues(alpha: 0.6)
-                        : null,
-                  ),
-                ),
-                trailing: FilledButton(
-                  onPressed: () {
-                    if (nextKey == null || nextLesson == null) {
-                      MainShell.openTab(context, MainShell.lessonsTab);
-                      return;
-                    }
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => LessonContentScreen(
-                          lessonId: nextKey,
-                          lesson: nextLesson,
-                        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: isRetro
+                          ? const Color(0xFF33FF33).withValues(alpha: 0.2)
+                          : cs.primaryContainer,
+                      child: Icon(
+                        Icons.play_arrow,
+                        color: isRetro ? const Color(0xFF33FF33) : cs.primary,
                       ),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: isRetro ? const Color(0xFF33FF33) : null,
-                    foregroundColor: isRetro ? const Color(0xFF0A0A0A) : null,
+                    ),
+                    title: Text(
+                      nextLesson?.title ?? 'Parcours terminé, bravo !',
+                      style: TextStyle(
+                        color: isRetro ? const Color(0xFF33FF33) : null,
+                      ),
+                    ),
+                    subtitle: Text(
+                      nextLesson == null
+                          ? 'Revoyez les leçons quand vous voulez'
+                          : 'Niveau ${nextLesson.level} - Leçon ${nextLesson.order}',
+                      style: TextStyle(
+                        color: isRetro
+                            ? const Color(0xFF33FF33).withValues(alpha: 0.6)
+                            : null,
+                      ),
+                    ),
                   ),
-                  child: Text(nextLesson == null ? 'Cours' : 'Continuer'),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: FilledButton(
+                      onPressed: () {
+                        if (nextKey == null || nextLesson == null) {
+                          MainShell.openTab(context, MainShell.lessonsTab);
+                          return;
+                        }
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => LessonContentScreen(
+                              lessonId: nextKey,
+                              lesson: nextLesson,
+                            ),
+                          ),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isRetro ? const Color(0xFF33FF33) : null,
+                        foregroundColor: isRetro ? const Color(0xFF0A0A0A) : null,
+                      ),
+                      child: Text(nextLesson == null ? 'Cours' : 'Continuer'),
+                    ),
+                  ),
+                ],
               ),
             ),
 

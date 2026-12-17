@@ -16,8 +16,8 @@ BASIC Academy est une application éducative permettant à quelqu'un qui ne conn
 - **Niveau 0** — Découverte : ordinateur, programmation, BASIC, premier programme
 - **Niveau 1** — Fondamentaux : PRINT, INPUT, variables, opérateurs
 - **Niveau 2** — Conditions : IF/THEN/ELSE, AND/OR/NOT, SELECT CASE
-- **Niveau 3** — Boucles : FOR/NEXT, WHILE, DO/LOOP
-- **Niveau 4** — Tableaux : DIM, parcours, multidimensionnels
+- **Niveau 3** — Boucles : FOR/NEXT, WHILE, DO/LOOP, GOTO/GOSUB
+- **Niveau 4** — Tableaux : DIM, parcours, multidimensionnels, DATA/READ
 - **Niveau 5** — Fonctions : SUB, FUNCTION, portée
 - **Niveau 6** — Texte : chaînes, conversions, formatage
 - **Niveau 7** — Fichiers : lecture, écriture, sauvegarde
@@ -28,7 +28,7 @@ BASIC Academy est une application éducative permettant à quelqu'un qui ne conn
 Dartmouth BASIC → Microsoft BASIC → Commodore → GW-BASIC → QuickBASIC → QBasic → Visual Basic → FreeBASIC
 
 ### Exercices
-49 questions : QCM, vrai/faux, code à compléter, erreur à trouver, résultat à prédire
+55 questions : QCM, vrai/faux, code à compléter, erreur à trouver, résultat à prédire
 
 ### Bug Hunter
 Mode débogage interactif avec 18 niveaux (facile → expert)
@@ -39,7 +39,7 @@ Mode débogage interactif avec 18 niveaux (facile → expert)
 ### Playground
 Éditeur de code avec modèles, sauvegarde locale et export en `.bas`. Il n'exécute pas le code : utilisez FreeBASIC (`fbc -lang qb programme.bas`) ou QB64.
 
-### 22 Mini-Projects + 4 Grands Projets
+### 26 Mini-Projects + 4 Grands Projets
 Projets progressifs de Hello World à Mini RPG
 
 ### Documentation Complète
